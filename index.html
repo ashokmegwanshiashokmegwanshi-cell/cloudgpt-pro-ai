@@ -198,31 +198,34 @@
 
       let ok = false;
       for (const m of models) {
-        try {
-          const res = await fetch("/api/chat", 
-            method: "POST",
-                    headers: { "Content-Type": "application/json" } ,
-            body: JSON.stringify({ model: m, stream: true, messages: [{ role: "system", content: "तुम CloudGPT Pro AI हो, जिसे Ashok Meghwanshi ने बनाया है। मालिक या निर्माता पूछने पर हमेशा Ashok Meghwanshi का नाम बताओ।" }, { role: "user", content: rawText }] })
-          });
-          if (!res.ok) continue;
-          const reader = res.body.getReader(), dec = new TextDecoder("utf-8");
-          let full = ""; textNode.textContent = "";
-          while (true) {
-            const { done, value } = await reader.read(); if (done) break;
-            for (const line of dec.decode(value, { stream: true }).split("\n")) {
-              if (line.startsWith("data: ") && line !== "data: [DONE]") {
-                try { const d = JSON.parse(line.slice(6)).choices?.[0]?.delta?.content || ""; if (d) { full += d; textNode.textContent = full; document.getElementById("chatArea").scrollTop = 999999; } } catch (e) {}
-              }
-            }
-          }
-          if (full.trim()) { ok = true; addShareButtons(aiBubble, full); saveHistory(displayLabel || rawText, full); break; }
-        } catch (e) {}
-      }
-      if (!ok) textNode.textContent = "सर्वर व्यस्त है, कृपया पुनः प्रयास करें।";
-      sendBtn.disabled = false;
-    }
+          try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: m,
+          messages: [
+            { role: "system", content: "तुम CloudGPT Pro AI हो, हिंदी और Hinglish में मदद करने वाले स्मार्ट असिस्टेंट।" },
+            { role: "user", content: rawText }
+          ]
+        })
+      });
 
-    function appendMessage(role, text) {
+      if (!res.ok) continue;
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content;
+
+      if (reply) {
+        textNode.textContent = reply;
+        ok = true;
+        break;
+      }
+    } catch (e) {
+      continue;
+    }
+  }
+
+  if (!ok) textNode.textContent = "सर्वर व्यस्त है, कृपया पुनः प्रयास करें।";
       const ca = document.getElementById("chatArea"), div = document.createElement("div");
       div.className = "msg " + (role === "user" ? "user-msg" : "ai-msg");
       if (role === "ai") { div.innerHTML = `<div class="ai-header"><span>CloudGPT Pro AI</span></div><div class="ai-body"></div>`; div.querySelector(".ai-body").textContent = text; }
