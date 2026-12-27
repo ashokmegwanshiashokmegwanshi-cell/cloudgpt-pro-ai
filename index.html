@@ -70,10 +70,19 @@
     <button class="vip-top-btn" onclick="openModal('vipModal')">⚡ VIP ₹99</button>
   </header>
 
-  <div id="adSlot" class="ad-strip">
-    <!-- यहाँ अपना Adsterra 320x50 Banner Script पेस्ट कर सकते हैं -->
-    <span>CloudGPT Pro AI • Free Unlimited Studio</span>
-  </div>
+    <div id="adSlot" class="ad-strip">
+    <script>
+      atOptions = {
+        'key' : '863a1ad7c24192c104aeec35fb5277de',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/863a1ad7c24192c104aeec35fb5277de"></script>
+    </div>
+  
 
   <div id="chatArea">
     <div id="welcomeBox">
@@ -139,14 +148,42 @@
 
   <div id="vipModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('vipModal')">×</button><h3 style="color:#f59e0b;">⚡ CloudGPT Pro — VIP पास</h3><p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">सामान्य चैट हमेशा फ़्री है! अनलिमिटेड Pro स्क्रिप्ट्स व Ad-Free अनुभव के लिए VIP लें:</p><a class="pay-btn" href="https://rzp.io/rzp/MjR3I1B" target="_blank">1. ₹99 पेमेंट करें (UPI / Card)</a><button class="ad-unlock-btn" onclick="unlockBonusScript()">🎬 या छोटा विज्ञापन देखें (+1 Pro स्क्रिप्ट फ़्री)</button><input type="text" id="vipCodeInput" class="m-input" placeholder="VIP कोड डालें..." /><button class="m-primary" onclick="activateVIP()">VIP अनलॉक करें</button></div></div>
 
-  <div id="keyModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('keyModal')">×</button><h3 style="color:#38bdf8;">🔑 OpenRouter API Key</h3><input type="password" id="apiKeyInput" class="m-input" placeholder="sk-or-v1-..." /><button class="m-primary" onclick="saveApiKey()">सेव करें</button></div></div>
+  <div id="keyModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('keyModal')">×</button><h3 style="color:#38bdf8;">🔑 OpenRouter API Key</h3><input type="password" id="apiKeyInput" class="m-input" placeholder="sk-or-v1-..." /><button class="m-primary" onclick="saveApiKey()">सेव करें</button></div></div> 
+  <button id="google-login-btn">Login with Google</button>
    <script>
 const DEFAULT_KEY = "";
 const APP_URL = "https://cloudgpt-pro-ai.vercel.app/";
 const ADSTERRA_SMARTLINK = "https://effectiveratecpm.com";
 let isVIP = localStorage.getItem("cloudgpt_vip") === "true";
 let proCredits = parseInt(localStorage.getItem("cloudgpt_pro_credits") || "3");
+    const s1 = document.createElement("script");
+  s1.src = "https://www." + "gstatic.com" + "firebasejs/10.12.2/firebase-app-compat.js";
+  document.head.appendChild(s1);
 
+  const s2 = document.createElement("script");
+  s2.src = "https://www." + "gstatic.com" + "firebasejs/10.12.2/firebase-auth-compat.js";
+  s2.onload = () => {
+    const firebaseConfig = {
+      apiKey: "यहाँ_अपनी_API_KEY_डालें",
+      authDomain: "यहाँ_अपना_AUTH_DOMAIN_डालें",
+      projectId: "यहाँ_अपनी_PROJECT_ID_डालें",
+      appId: "यहाँ_अपनी_APP_ID_डालें"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const provider = new firebase.auth.GoogleAuthProvider();
+
+    document.getElementById("google-login-btn").addEventListener("click", () => {
+      firebase.auth().signInWithPopup(provider)
+        .then((result) => {
+          alert("लॉगिन सफल! स्वागत है " + result.user.displayName);
+        })
+        .catch((error) => {
+          alert("त्रुटि: " + error.message);
+        });
+    });
+  };
+  document.head.appendChild(s2);
 window.onload = () => {
   if (isVIP) {
     const pill = document.getElementById("planPill");
