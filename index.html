@@ -163,12 +163,12 @@ let proCredits = parseInt(localStorage.getItem("cloudgpt_pro_credits") || "3");
   const s2 = document.createElement("script");
   s2.src = "https://www." + "gstatic.com" + "firebasejs/10.12.2/firebase-auth-compat.js";
   s2.onload = () => {
-    const firebaseConfig = {
-      apiKey: "यहाँ_अपनी_API_KEY_डालें",
-      authDomain: "यहाँ_अपना_AUTH_DOMAIN_डालें",
-      projectId: "यहाँ_अपनी_PROJECT_ID_डालें",
-      appId: "यहाँ_अपनी_APP_ID_डालें"
-    };
+      const firebaseConfig = {
+    apiKey: "AIzaSyARs9tZQlONcbi8YC0BwKUxuxpUOTF7aDs",
+    authDomain: "cloudgpt-b2cc7.firebaseapp.com",
+    projectId: "cloudgpt-b2cc7",
+    appId: "1:812393349918:web:b1f9ad5622746758f67f0f"
+  };
 
     firebase.initializeApp(firebaseConfig);
     const provider = new firebase.auth.GoogleAuthProvider();
