@@ -225,14 +225,19 @@
     }
   }
 
-  if (!ok) textNode.textContent = "सर्वर व्यस्त है, कृपया पुनः प्रयास करें।";
-      const ca = document.getElementById("chatArea"), div = document.createElement("div");
-      div.className = "msg " + (role === "user" ? "user-msg" : "ai-msg");
-      if (role === "ai") { div.innerHTML = `<div class="ai-header"><span>CloudGPT Pro AI</span></div><div class="ai-body"></div>`; div.querySelector(".ai-body").textContent = text; }
-      else div.textContent = text;
-      ca.appendChild(div); ca.scrollTop = ca.scrollHeight; return div;
-    }
+    if (!ok) textNode.textContent = "सर्वर व्यस्त है, कृपया पुनः प्रयास करें।";
+  sendBtn.disabled = false;
+  if (ok) saveHistory(rawText, textNode.textContent);
+}
 
+function appendMessage(role, text) {
+  const ca = document.getElementById("chatArea"), div = document.createElement("div");
+  div.className = "msg " + (role === "user" ? "user-msg" : "ai-msg");
+  if (role === "ai") { div.innerHTML = `<div class="ai-header"><span>CloudGPT Pro AI</span></div><div class="ai-body"></div>`; div.querySelector(".ai-body").textContent = text; }
+  else div.textContent = text;
+  ca.appendChild(div); ca.scrollTop = ca.scrollHeight; return div;
+}
+      
     function addShareButtons(box, text) {
       const st = text + `\n\n✨ CloudGPT Pro AI से बनाया गया: ${APP_URL}`;
       const bar = document.createElement("div"); bar.className = "share-bar";
