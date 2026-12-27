@@ -430,14 +430,38 @@ function generateModalImage() {
 
 function startVoice() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return alert("वॉइस सपोर्ट उपलब्ध नहीं है।");
-  const r = new SR();
-  r.lang = "hi-IN";
-  r.onresult = (e) => {
-    const res = e.results.item(0);
-    if (res) fillPrompt(res.item(0).transcript);
-  };
-  r.start();
+  const input = document.getElementById("userInput");
+  if (!SR) {
+    alert("बोलकर लिखने के लिए नीचे कीबोर्ड के माइक (🎤) का उपयोग करें।");
+    if (input) input.focus();
+    return;
+  }
+  try {
+    const r = new SR();
+    r.lang = "hi-IN";
+    r.interimResults = false;
+    r.onstart = () => {
+      if (input) input.placeholder = "🎙️ बोलिए, मैं सुन रहा हूँ...";
+    };
+    r.onresult = (e) => {
+      const text = e.results[0][0].transcript;
+      if (input) {
+        input.value = (input.value ? input.value + " " : "") + text;
+        autoGrow(input);
+      }
+    };
+    r.onerror = () => {
+      alert("इस ऐप/ब्राउज़र में सीधा माइक ब्लॉक है। बोलकर लिखने के लिए नीचे कीबोर्ड के माइक (🎤) को दबाएं।");
+      if (input) input.focus();
+    };
+    r.onend = () => {
+      if (input) input.placeholder = "कुछ भी पूछें या 'फोटो बनाओ' लिखें...";
+    };
+    r.start();
+  } catch (err) {
+    alert("बोलकर लिखने के लिए नीचे कीबोर्ड के माइक (🎤) का उपयोग करें।");
+    if (input) input.focus();
+  }
 }
 
 function saveHistory(q, a) {
