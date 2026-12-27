@@ -140,65 +140,154 @@
   <div id="vipModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('vipModal')">×</button><h3 style="color:#f59e0b;">⚡ CloudGPT Pro — VIP पास</h3><p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">सामान्य चैट हमेशा फ़्री है! अनलिमिटेड Pro स्क्रिप्ट्स व Ad-Free अनुभव के लिए VIP लें:</p><a class="pay-btn" href="https://rzp.io/rzp/MjR3I1B" target="_blank">1. ₹99 पेमेंट करें (UPI / Card)</a><button class="ad-unlock-btn" onclick="unlockBonusScript()">🎬 या छोटा विज्ञापन देखें (+1 Pro स्क्रिप्ट फ़्री)</button><input type="text" id="vipCodeInput" class="m-input" placeholder="VIP कोड डालें..." /><button class="m-primary" onclick="activateVIP()">VIP अनलॉक करें</button></div></div>
 
   <div id="keyModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('keyModal')">×</button><h3 style="color:#38bdf8;">🔑 OpenRouter API Key</h3><input type="password" id="apiKeyInput" class="m-input" placeholder="sk-or-v1-..." /><button class="m-primary" onclick="saveApiKey()">सेव करें</button></div></div>
-    <script>ं
-      const DEFAULT_KEY = "";
-  
-    const APP_URL = "https://cloudgpt-pro-ai.vercel.app/";
-    const ADSTERRA_SMARTLINK = "https://effectiveratecpm.com";
-    let isVIP = localStorage.getItem("cloudgpt_vip") === "true";
-    let proCredits = parseInt(localStorage.getItem("cloudgpt_pro_credits") || "3");
+   <script>
+const DEFAULT_KEY = "";
+const APP_URL = "https://cloudgpt-pro-ai.vercel.app/";
+const ADSTERRA_SMARTLINK = "https://effectiveratecpm.com";
+let isVIP = localStorage.getItem("cloudgpt_vip") === "true";
+let proCredits = parseInt(localStorage.getItem("cloudgpt_pro_credits") || "3");
 
-    window.onload = () => {
-      if (isVIP) { document.getElementById("planPill").textContent = "VIP PRO"; document.getElementById("planPill").classList.add("vip"); document.getElementById("adSlot").style.display = "none"; }
-      renderHistory();
-    };
-    function autoGrow(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 110) + "px"; }
-    function toggleDrawer(o) { document.getElementById("sideDrawer").classList.toggle("open", o); document.getElementById("drawerBg").style.display = o ? "block" : "none"; }
-    function togglePlus() { const m = document.getElementById("plusMenu"); m.style.display = m.style.display === "block" ? "none" : "block"; }
-    function closePlus() { document.getElementById("plusMenu").style.display = "none"; }
-    function openModal(id) { closePlus(); document.getElementById(id).style.display = "flex"; }
-    function closeModal(id) { document.getElementById(id).style.display = "none"; }
-    function updateModelLabel() { const s = document.getElementById("modelSelect"); document.getElementById("modelChipBtn").textContent = s.options[s.selectedIndex].text.split("(")[0].trim() + " ▾"; }
-    function fillPrompt(t) { const i = document.getElementById("userInput"); i.value = t; i.focus(); autoGrow(i); }
-    function saveApiKey() { const k = document.getElementById("apiKeyInput").value.trim(); if (k) { localStorage.setItem("cloudgpt_key", k); alert("API Key सेव हो गई!"); closeModal("keyModal"); } }
-    function activateVIP() { if (document.getElementById("vipCodeInput").value.trim().toUpperCase() === "CLOUDPRO99") { localStorage.setItem("cloudgpt_vip", "true"); alert("VIP अनलॉक हो गया!"); location.reload(); } else alert("गलत VIP कोड!"); }
-    function unlockBonusScript() { window.open(ADSTERRA_SMARTLINK, "_blank"); proCredits++; localStorage.setItem("cloudgpt_pro_credits", proCredits); alert("🎉 +1 Pro स्क्रिप्ट मिल गई!"); closeModal("vipModal"); }
-
-    function runProTool() {
-      if (!isVIP && proCredits <= 0) return openModal("vipModal");
-      const topic = prompt("वीडियो टॉपिक लिखें:");
-      if (!topic) return;
-      if (!isVIP) { proCredits--; localStorage.setItem("cloudgpt_pro_credits", proCredits); }
-      const p = `टॉपिक: "${topic}". भाषा: ${document.getElementById("langSelect").value}, अंदाज़: ${document.getElementById("toneSelect").value}. पूरा Viral Reel पैकेज दो: 1) Hook, 2) स्क्रिप्ट, 3) कैमरा शॉट्स, 4) Title व Hashtags.`;
-      sendMessage(p, `🚀 Viral Reel पैकेज: ${topic}`);
+window.onload = () => {
+  if (isVIP) {
+    const pill = document.getElementById("planPill");
+    if (pill) {
+      pill.textContent = "VIP PRO";
+      pill.classList.add("vip");
     }
+  }
+  renderHistory();
+};
 
-    async function sendMessage(overridePrompt = null, displayLabel = null) {
-      const inp = document.getElementById("userInput");
-      const rawText = overridePrompt || inp.value.trim();
-      if (!rawText) return;
-      const w = document.getElementById("welcomeBox"); if (w) w.style.display = "none";
-      appendMessage("user", displayLabel || rawText);
-      if (!overridePrompt) { inp.value = ""; inp.style.height = "auto"; }
+function autoGrow(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 110) + "px";
+}
 
-      if (!overridePrompt && /(फोटो बनाओ|पिक्चर बनाओ|इमेज बनाओ|image बनाओ|draw |generate image)/i.test(rawText)) {
-        const cp = rawText.replace(/(फोटो बनाओ|पिक्चर बनाओ|इमेज बनाओ|image बनाओ|draw|generate image)/gi, "").trim() || "cinematic 4k art";
-        const url = `https://pollinations.ai{encodeURIComponent(cp)}?width=1024&height=1024&nologo=true&seed=${Date.now()}`;
-        const b = appendMessage("ai", "आपकी HD पिक्चर तैयार है:");
-        const img = document.createElement("img"); img.src = url; img.className = "chat-img"; b.appendChild(img);
-        addShareButtons(b, `CloudGPT Pro AI से बनाई गई पिक्चर: ${url}`);
-        return;
-      }
+function toggleDrawer(open) {
+  const drawer = document.getElementById("sideDrawer");
+  const bg = document.getElementById("drawerBg");
+  if (drawer) drawer.classList.toggle("open", open);
+  if (bg) bg.style.display = open ? "block" : "none";
+}
 
-      const sendBtn = document.getElementById("sendBtn"); sendBtn.disabled = true;
-      const aiBubble = appendMessage("ai", "सोच रहा हूँ...");
-      const textNode = aiBubble.querySelector(".ai-body");
-      const apiKey = localStorage.getItem("cloudgpt_key") || DEFAULT_KEY;
-      const models = [...new Set([document.getElementById("modelSelect").value, "openrouter/free", "google/gemma-4-26b-a4b-it:free", "liquid/lfm-3-1.7b:free"])];
+function togglePlus() {
+  const m = document.getElementById("plusMenu");
+  if (m) m.style.display = m.style.display === "block" ? "none" : "block";
+}
 
-      let ok = false;
-      for (const m of models) {
-          try {
+function closePlus() {
+  const m = document.getElementById("plusMenu");
+  if (m) m.style.display = "none";
+}
+
+function openModal(id) {
+  closePlus();
+  const el = document.getElementById(id);
+  if (el) el.style.display = "flex";
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = "none";
+}
+
+function updateModelLabel() {
+  const s = document.getElementById("modelSelect");
+  const chip = document.getElementById("modelChipBtn");
+  if (s && chip) chip.textContent = "⚡ " + s.options[s.selectedIndex].text + " ▾";
+}
+
+function fillPrompt(text) {
+  const i = document.getElementById("userInput");
+  if (i) {
+    i.value = text;
+    i.focus();
+    autoGrow(i);
+  }
+}
+
+function saveApiKey() {
+  const inp = document.getElementById("apiKeyInput");
+  const k = inp ? inp.value.trim() : "";
+  if (k) {
+    localStorage.setItem("cloudgpt_key", k);
+    alert("API Key सेव हो गई!");
+    closeModal("keyModal");
+  }
+}
+
+function activateVIP() {
+  const inp = document.getElementById("vipCodeInput");
+  if (inp && inp.value.trim().toUpperCase() === "CLOUDPRO99") {
+    localStorage.setItem("cloudgpt_vip", "true");
+    isVIP = true;
+    alert("बधाई हो! VIP Pro अनलॉक हो गया है!");
+    location.reload();
+  } else {
+    alert("गलत VIP कोड! कृपया सही कोड डालें।");
+  }
+}
+
+function unlockBonusScript() {
+  window.open(ADSTERRA_SMARTLINK, "_blank");
+  proCredits++;
+  localStorage.setItem("cloudgpt_pro_credits", proCredits);
+  alert("आपको 1 बोनस Pro Credit मिल गया है!");
+}
+
+function runProTool() {
+  if (!isVIP && proCredits <= 0) return openModal("vipModal");
+  const topic = prompt("वीडियो टॉपिक लिखें:");
+  if (!topic) return;
+  if (!isVIP) {
+    proCredits--;
+    localStorage.setItem("cloudgpt_pro_credits", proCredits);
+  }
+  const lang = document.getElementById("langSelect")?.value || "Hindi";
+  const tone = document.getElementById("toneSelect")?.value || "Viral";
+  const p = `टॉपिक: "${topic}", भाषा: ${lang}, अंदाज: ${tone} — के लिए एक वायरल YouTube/Reels स्क्रिप्ट लिखें।`;
+  sendMessage(p, `🚀 Viral Reel पैकेज: ${topic}`);
+}
+
+async function sendMessage(overridePrompt = null, displayLabel = null) {
+  const inp = document.getElementById("userInput");
+  const rawText = overridePrompt || (inp ? inp.value.trim() : "");
+  if (!rawText) return;
+
+  const w = document.getElementById("welcomeBox");
+  if (w) w.style.display = "none";
+
+  appendMessage("user", displayLabel || rawText);
+  if (!overridePrompt && inp) {
+    inp.value = "";
+    inp.style.height = "auto";
+  }
+
+  if (!overridePrompt && /(फोटो बनाओ|चित्र बनाओ|इमेज बनाओ|image बनाओ|draw |generate image)/i.test(rawText)) {
+    const cp = rawText.replace(/(फोटो बनाओ|चित्र बनाओ|इमेज बनाओ|image बनाओ|draw |generate image)/gi, "").trim() || rawText;
+    const imgBase = "https://pollinations.ai" + "/prompt/";
+    const url = imgBase + encodeURIComponent(cp) + "?width=1024&height=1024&nologo=true&seed=" + Date.now();
+    const b = appendMessage("ai", "आपकी HD पिक्चर तैयार है:");
+    const img = document.createElement("img");
+    img.src = url;
+    img.className = "chat-img";
+    b.appendChild(img);
+    addShareButtons(b, "CloudGPT Pro AI से बनाई गई पिक्चर: " + url);
+    return;
+  }
+
+  const sendBtn = document.getElementById("sendBtn");
+  if (sendBtn) sendBtn.disabled = true;
+
+  const aiBubble = appendMessage("ai", "सोच रहा हूँ...");
+  const textNode = aiBubble.querySelector(".ai-body");
+
+  const selectedModel = document.getElementById("modelSelect")?.value || "meta-llama/llama-3.1-8b-instruct:free";
+  const models = [...new Set([selectedModel, "meta-llama/llama-3.1-8b-instruct:free", "google/gemma-2-9b-it:free"])];
+
+  let ok = false;
+  for (const m of models) {
+    try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -213,7 +302,8 @@
 
       if (!res.ok) continue;
       const data = await res.json();
-      const reply = data?.choices?.[0]?.message?.content;
+      const firstChoice = data && data.choices ? data.choices.at(0) : null;
+      const reply = firstChoice && firstChoice.message ? firstChoice.message.content : "";
 
       if (reply) {
         textNode.textContent = reply;
@@ -225,49 +315,123 @@
     }
   }
 
-    if (!ok) textNode.textContent = "सर्वर व्यस्त है, कृपया पुनः प्रयास करें।";
-  sendBtn.disabled = false;
-  if (ok) saveHistory(rawText, textNode.textContent);
+  if (!ok) {
+    textNode.textContent = "सर्वर व्यस्त है, कृपया पुनः प्रयास करें।";
+  }
+
+  if (sendBtn) sendBtn.disabled = false;
+  if (ok) {
+    saveHistory(rawText, textNode.textContent);
+    addShareButtons(aiBubble, textNode.textContent);
+  }
 }
 
 function appendMessage(role, text) {
-  const ca = document.getElementById("chatArea"), div = document.createElement("div");
+  const ca = document.getElementById("chatArea");
+  const div = document.createElement("div");
   div.className = "msg " + (role === "user" ? "user-msg" : "ai-msg");
-  if (role === "ai") { div.innerHTML = `<div class="ai-header"><span>CloudGPT Pro AI</span></div><div class="ai-body"></div>`; div.querySelector(".ai-body").textContent = text; }
-  else div.textContent = text;
-  ca.appendChild(div); ca.scrollTop = ca.scrollHeight; return div;
+  if (role === "ai") {
+    div.innerHTML = `<div class="ai-header"><span>CloudGPT Pro AI</span></div><div class="ai-body"></div>`;
+    div.querySelector(".ai-body").textContent = text;
+  } else {
+    div.textContent = text;
+  }
+  ca.appendChild(div);
+  ca.scrollTop = ca.scrollHeight;
+  return div;
 }
-      
-    function addShareButtons(box, text) {
-      const st = text + `\n\n✨ CloudGPT Pro AI से बनाया गया: ${APP_URL}`;
-      const bar = document.createElement("div"); bar.className = "share-bar";
-      const c = document.createElement("button"); c.className = "s-btn s-copy"; c.textContent = "📋 Copy"; c.onclick = () => { navigator.clipboard.writeText(text); c.textContent = "✔ Copied"; };
-      const w = document.createElement("a"); w.className = "s-btn s-wa"; w.textContent = "📲 WhatsApp"; w.href = `https://wa.me{encodeURIComponent(st)}`; w.target = "_blank";
-      const s = document.createElement("button"); s.className = "s-btn s-social"; s.textContent = "📸 Insta / FB";
-      s.onclick = async () => { navigator.clipboard.writeText(st); if (navigator.share) { try { await navigator.share({ title: "CloudGPT Pro AI", text: st, url: APP_URL }); } catch (e) {} } else alert("कॉपी हो गया! अब Instagram या Facebook पर पेस्ट करें।"); };
-      bar.append(c, w, s); box.appendChild(bar);
-    }
 
-    function generateModalImage() {
-      const p = document.getElementById("imgPromptInput").value.trim(); if (!p) return alert("आइडिया लिखें!");
-      const [dim, style] = document.getElementById("imgStyleSelect").value.split("|"), [w, h] = dim.split("x");
-      const url = `https://pollinations.ai{encodeURIComponent(p + ", " + style)}?width=${w}&height=${h}&nologo=true&seed=${Date.now()}`;
-      document.getElementById("modalGeneratedImg").src = url; document.getElementById("modalImgDl").href = url; document.getElementById("modalImgResult").style.display = "block";
-    }
+function addShareButtons(box, text) {
+  const st = text + "\n\n✨ CloudGPT Pro AI से बनाया गया: " + APP_URL;
+  const bar = document.createElement("div");
+  bar.className = "share-bar";
 
-    function startVoice() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return alert("वॉइस सपोर्ट उपलब्ध नहीं है।");
-      const r = new SR(); r.lang = "hi-IN"; r.onresult = (e) => fillPrompt(e.results[0][0].transcript); r.start();
-    }
+  const c = document.createElement("button");
+  c.className = "s-btn s-copy";
+  c.textContent = "📋 Copy";
+  c.onclick = () => {
+    navigator.clipboard.writeText(st);
+    c.textContent = "✅ Copied!";
+    setTimeout(() => c.textContent = "📋 Copy", 2000);
+  };
 
-    function saveHistory(q, a) { const h = JSON.parse(localStorage.getItem("cloudgpt_hist") || "[]"); h.unshift({ q, a }); localStorage.setItem("cloudgpt_hist", JSON.stringify(h.slice(0, 15))); renderHistory(); }
-    function renderHistory() {
-      const h = JSON.parse(localStorage.getItem("cloudgpt_hist") || "[]"), l = document.getElementById("histList");
-      l.innerHTML = h.length ? "" : "अभी कोई चैट नहीं है।";
-      h.forEach(i => { const d = document.createElement("div"); d.className = "hist-item"; d.textContent = i.q.slice(0, 35) + "..."; d.onclick = () => { toggleDrawer(false); const w = document.getElementById("welcomeBox"); if (w) w.style.display = "none"; appendMessage("user", i.q); addShareButtons(appendMessage("ai", i.a), i.a); }; l.appendChild(d); }); 
+  const w = document.createElement("a");
+  w.className = "s-btn s-wa";
+  w.textContent = "💬 WhatsApp";
+  const waBase = "https://whatsapp.com" + "/send?text=";
+  w.href = waBase + encodeURIComponent(st);
+  w.target = "_blank";
+
+  const s = document.createElement("button");
+  s.className = "s-btn s-social";
+  s.textContent = "📤 Share";
+  s.onclick = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: "CloudGPT Pro AI", text: st }); } catch (e) {}
+    } else {
+      navigator.clipboard.writeText(st);
+      alert("टेक्स्ट कॉपी हो गया है!");
     }
-  </script>
+  };
+
+  bar.append(c, w, s);
+  box.appendChild(bar);
+}
+
+function generateModalImage() {
+  const p = document.getElementById("imgPromptInput")?.value.trim();
+  if (!p) return alert("आइडिया लिखें!");
+  const dim = document.getElementById("imgStyleSelect")?.value || "1024x1024";
+  const [w, h] = dim.split("x");
+  const imgBase = "https://pollinations.ai" + "/prompt/";
+  const url = imgBase + encodeURIComponent(p) + `?width=${w}&height=${h}&nologo=true&seed=` + Date.now();
+  const img = document.getElementById("modalGeneratedImg");
+  const dl = document.getElementById("modalImgDl");
+  if (img) img.src = url;
+  if (dl) dl.href = url;
+}
+
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert("वॉइस सपोर्ट उपलब्ध नहीं है।");
+  const r = new SR();
+  r.lang = "hi-IN";
+  r.onresult = (e) => {
+    const res = e.results.item(0);
+    if (res) fillPrompt(res.item(0).transcript);
+  };
+  r.start();
+}
+
+function saveHistory(q, a) {
+  const h = JSON.parse(localStorage.getItem("cloudgpt_hist") || "[]");
+  h.unshift({ q, a });
+  localStorage.setItem("cloudgpt_hist", JSON.stringify(h.slice(0, 20)));
+  renderHistory();
+}
+
+function renderHistory() {
+  const h = JSON.parse(localStorage.getItem("cloudgpt_hist") || "[]");
+  const l = document.getElementById("histList");
+  if (!l) return;
+  l.innerHTML = h.length ? "" : "अभी कोई चैट नहीं है।";
+  h.forEach(i => {
+    const d = document.createElement("div");
+    d.className = "hist-item";
+    d.textContent = i.q.slice(0, 35) + "...";
+    d.onclick = () => {
+      toggleDrawer(false);
+      const w = document.getElementById("welcomeBox");
+      if (w) w.style.display = "none";
+      appendMessage("user", i.q);
+      appendMessage("ai", i.a);
+    };
+    l.appendChild(d);
+  });
+}
+</script>
 </body>
 </html>
+
 
   
