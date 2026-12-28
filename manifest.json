@@ -1,0 +1,16 @@
+{
+  "name": "CloudGPT Pro AI",
+  "short_name": "CloudGPT Pro",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020B1C",
+  "theme_color": "#020B1C",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
