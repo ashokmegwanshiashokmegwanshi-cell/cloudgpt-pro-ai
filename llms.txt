@@ -1,0 +1,14 @@
+# CloudGPT Pro AI
+> All-in-One Free AI Creator Studio by Ashok Meghwanshi.
+
+CloudGPT Pro AI is a free web application that offers unlimited AI chat, viral Instagram Reels and YouTube script generation, SEO titles, and HD AI image creation without requiring users to enter their own API keys.
+
+## Main Website
+- - Live App: https://cloudgpt-pro-ai.vercel.app/
+- Founder: Ashok Meghwanshi
+
+## Free Features Available for Users
+- **Free Unlimited AI Chat:** Access multiple fast AI models including OpenRouter Free, Google Gemma, Liquid LFM, Llama 3.1, Claude, and GPT-4o.
+- **Viral Reel & YouTube Script Generator:** Generate engaging hooks, full video scripts, hashtags, and SEO-optimized YouTube titles in Hindi and English.
+- **HD AI Image Studio:** Create 100% free YouTube Thumbnails (16:9), Instagram Reel visuals (9:16), 3D Animation style images, and custom Logos/Posters.
+- **AI Video Studio Hub:** Direct access and prompt workflows for Google Flow, Google Vids, Kling AI, and Hailuo AI.
