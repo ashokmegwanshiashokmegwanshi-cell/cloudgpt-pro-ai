@@ -2,8 +2,13 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const endpoint = "https://openrouter.ai" + "/api/v1/chat/completions";
+  const fallbackModels = [
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3.5-lightning:free"
+  ];
 
   try {
+    const chatRequest = req.body || {};
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
@@ -12,7 +17,12 @@ export default async function handler(req, res) {
         "HTTP-Referer": "https://vercel.app",
         "X-Title": "CloudGPT Pro AI"
       },
-      body: JSON.stringify({ ...req.body, stream: true })
+      body: JSON.stringify({
+        ...chatRequest,
+        model: chatRequest.model || "openrouter/free",
+        models: fallbackModels,
+        stream: true
+      })
     });
 
     if (!response.ok) {

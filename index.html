@@ -142,7 +142,7 @@
     <div id="histList" class="hist-list"></div>
   </div>
 
-  <div id="modelModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('modelModal')">×</button><h3 style="color:#38bdf8;">🤖 AI मॉडल चुनें</h3><select id="modelSelect" class="m-input" onchange="updateModelLabel()"><option value="meta-llama/llama-3.2-3b-instruct:free" selected>⚡ Fast Free AI (Llama 3.2 3B)</option><option value="google/gemma-4-26b-a4b-it:free">✨ Google Gemma (Free)</option><option value="liquid/lfm-3-1.7b:free">🚀 Liquid LFM (Ultra Fast)</option><option value="anthropic/claude-sonnet-4.6">🤖 Claude Sonnet 4.6</option><option value="openai/gpt-4o">⚡ ChatGPT (GPT-4o)</option><option value="google/gemini-2.5-pro">✨ Google Gemini Pro</option></select><button class="m-primary" onclick="closeModal('modelModal')">ठीक है</button></div></div>
+  <div id="modelModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('modelModal')">×</button><h3 style="color:#38bdf8;">🤖 AI मॉडल चुनें</h3><select id="modelSelect" class="m-input" onchange="updateModelLabel()"><option value="openrouter/free" selected>⚡ Fast Free AI (OpenRouter)</option><option value="google/gemma-4-26b-a4b-it:free">✨ Google Gemma (Free)</option><option value="liquid/lfm-3-1.7b:free">🚀 Liquid LFM (Ultra Fast)</option><option value="anthropic/claude-sonnet-4.6">🤖 Claude Sonnet 4.6</option><option value="openai/gpt-4o">⚡ ChatGPT (GPT-4o)</option><option value="google/gemini-2.5-pro">✨ Google Gemini Pro</option></select><button class="m-primary" onclick="closeModal('modelModal')">ठीक है</button></div></div>
 
   <div id="imgModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('imgModal')">×</button><h3 style="color:#38bdf8;">🎨 HD AI पिक्चर स्टूडियो</h3><input type="text" id="imgPromptInput" class="m-input" placeholder="उदाहरण: Royal lion in neon city, 4k..." /><select id="imgStyleSelect" class="m-input"><option value="1280x720|realistic 4k photography">🎬 YouTube Thumbnail (16:9)</option><option value="720x1280|vertical 9:16 cinematic">📱 Instagram Reel (9:16)</option><option value="1024x1024|3d pixar animation style">🎨 3D Animation Style</option><option value="1024x1024|modern logo vector design">✨ Logo & Poster</option></select><button class="m-primary" onclick="generateModalImage()">✨ पिक्चर बनाएं (100% Free)</button><div id="modalImgResult" style="margin-top:12px; text-align:center; display:none;"><img id="modalGeneratedImg" style="width:100%; border-radius:10px;" /><a id="modalImgDl" class="pay-btn" style="margin-top:8px;" download="cloudgpt.jpg" target="_blank">⬇ HD पिक्चर डाउनलोड करें</a></div></div></div>
 
@@ -321,7 +321,7 @@ async function sendMessage(overridePrompt = null, displayLabel = null) {
   const aiBubble = appendMessage("ai", "सोच रहा हूँ...");
   const textNode = aiBubble.querySelector(".ai-body");
 
-  const selectedModel = document.getElementById("modelSelect")?.value || "meta-llama/llama-3.2-3b-instruct:free";
+  const selectedModel = document.getElementById("modelSelect")?.value || "openrouter/free";
   let ok = false;
   try {
     const res = await fetch("/api/chat", {
@@ -329,6 +329,7 @@ async function sendMessage(overridePrompt = null, displayLabel = null) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: selectedModel,
+        models: ["google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3.5-lightning:free"],
         stream: true,
         messages: [
           { role: "system", content: "तुम CloudGPT Pro AI हो, हिंदी और Hinglish में मदद करने वाले स्मार्ट असिस्टेंट।" },
