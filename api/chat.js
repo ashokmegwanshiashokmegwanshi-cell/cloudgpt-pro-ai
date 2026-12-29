@@ -12,7 +12,7 @@ export default async function handler(req, res) {
         "HTTP-Referer": "https://vercel.app",
         "X-Title": "CloudGPT Pro AI"
       },
-      body: JSON.stringify(req.body)
+      body: JSON.stringify({ ...req.body, stream: true })
     });
 
     if (!response.ok) {
@@ -22,6 +22,7 @@ export default async function handler(req, res) {
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
 
     const reader = response.body.getReader();
     while (true) {
@@ -31,6 +32,7 @@ export default async function handler(req, res) {
     }
     res.end();
   } catch (error) {
+    if (res.headersSent) return res.end();
     res.status(500).json({ error: "Server Error" });
   }
 }
