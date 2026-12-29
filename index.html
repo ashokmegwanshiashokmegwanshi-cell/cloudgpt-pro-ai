@@ -46,10 +46,13 @@
     .icon-circle { width: 34px; height: 34px; border-radius: 50%; background: transparent; border: none; color: #cbd5e1; font-size: 1.15rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .send-arrow { width: 36px; height: 36px; border-radius: 50%; background: #f8fafc; color: #0f172a; border: none; font-size: 1.15rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .send-arrow:disabled { opacity: 0.4; }
-    .plus-menu { display: none; position: fixed; bottom: 135px; left: 14px; background: #1e293b; border: 1px solid #475569; border-radius: 16px; padding: 10px; width: 255px; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
-    .pm-item { padding: 10px; border-radius: 10px; color: #f8fafc; font-size: 0.85rem; cursor: pointer; }
-    .pm-row { padding: 8px 10px; display: flex; gap: 6px; }
-    .pm-row select { flex: 1; background: #0f172a; color: #fff; border: 1px solid #475569; padding: 6px; border-radius: 8px; font-size: 0.76rem; }
+    .plus-menu { display: none; position: fixed; bottom: 135px; left: 14px; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 8px; width: min(270px, calc(100vw - 28px)); z-index: 50; box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
+    .pm-item { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: transparent; color: #f8fafc; font-size: 0.9rem; text-align: left; cursor: pointer; }
+    .pm-item:hover { background: #334155; }
+    .attachment-preview { display: none; align-items: center; gap: 10px; margin: 0 0 10px; padding: 8px; border: 1px solid #475569; border-radius: 12px; background: #0f172a; }
+    .attachment-preview img { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; }
+    .attachment-info { flex: 1; min-width: 0; color: #cbd5e1; font-size: 0.8rem; overflow-wrap: anywhere; }
+    .attachment-remove { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #334155; color: #f8fafc; font-size: 1.15rem; cursor: pointer; }
     .drawer-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 90; }
     .drawer { position: fixed; top: 0; left: -285px; width: 275px; height: 100%; background: #1e293b; border-right: 1px solid #334155; padding: 18px; z-index: 100; transition: 0.25s; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
     .drawer.open { left: 0; }
@@ -100,23 +103,27 @@
     </div>
   </div>
 
-  <div id="plusMenu" class="plus-menu">
-    <div class="pm-item" onclick="closePlus(); openModal('imgModal')">🎨 HD पिक्चर बनाएं (AI Image)</div>
-    <div class="pm-item" onclick="closePlus(); openModal('vidModal')">🎬 AI Video Studio Hub</div>
-    <div class="pm-item" onclick="closePlus(); runProTool()">🚀 1-Click Viral Reel पैकेज</div>
-    <div class="pm-row">
-      <select id="langSelect"><option value="Hindi">हिंदी</option><option value="Hinglish">Hinglish</option><option value="English">English</option></select>
-      <select id="toneSelect"><option value="Viral & Engaging">Viral</option><option value="Funny & Comedy">Comedy</option><option value="Emotional">Emotional</option><option value="Facts & Tech">Facts/Tech</option></select>
-    </div>
-  </div>
-
   <div class="dock-wrap">
+    <div id="plusMenu" class="plus-menu">
+      <button class="pm-item" type="button" onclick="openAttachmentPicker('cameraInput')">📷 Camera</button>
+      <button class="pm-item" type="button" onclick="openAttachmentPicker('photosInput')">🖼️ Photos</button>
+      <button class="pm-item" type="button" onclick="openAttachmentPicker('filesInput')">📎 Files</button>
+    </div>
     <div class="input-card">
-     <textarea id="userInput" rows="1" placeholder="कुछ भी पूछें या 'फोटो बनाओ' लिखें..." oninput="autoGrow(this)"></textarea>
+      <div id="attachmentPreview" class="attachment-preview">
+        <img id="attachmentThumbnail" alt="Selected image preview" style="display:none;" />
+        <span id="attachmentIcon" aria-hidden="true">📄</span>
+        <span id="attachmentName" class="attachment-info"></span>
+        <button class="attachment-remove" type="button" aria-label="Remove attachment" onclick="removeAttachment()">×</button>
+      </div>
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden onchange="handleAttachmentSelection(this)" />
+      <input id="photosInput" type="file" accept="image/*" hidden onchange="handleAttachmentSelection(this)" />
+      <input id="filesInput" type="file" accept=".pdf,.txt,.md,.csv,.json,.html,.xml,.log,text/*,application/pdf" hidden onchange="handleAttachmentSelection(this)" />
+      <textarea id="userInput" rows="1" placeholder="कुछ भी पूछें या 'फोटो बनाओ' लिखें..." oninput="autoGrow(this)"></textarea>
       <div class="pill-controls">
         <div class="left-tools">
           <button class="plus-btn" onclick="togglePlus()">+</button>
-          <button id="modelChipBtn" class="model-chip" onclick="openModal('modelModal')">⚡ Fast Free AI ▾</button>
+          <button id="modelChipBtn" class="model-chip" onclick="openModal('modelModal')">⚡ OpenRouter Free ▾</button>
         </div>
         <div class="right-tools">
           <button class="icon-circle" onclick="startVoice()">🎤</button>
@@ -156,6 +163,8 @@
 const DEFAULT_KEY = "";
 const APP_URL = "https://cloudgpt-pro-ai.vercel.app/";
 const ADSTERRA_SMARTLINK = "https://asiafilm.org/4/746d9823079615e14cf5df0edd6fb1c4";
+const MAX_ATTACHMENT_SIZE = 3 * 1024 * 1024;
+let selectedAttachment = null;
 let isVIP = localStorage.getItem("cloudgpt_vip") === "true";
 let proCredits = parseInt(localStorage.getItem("cloudgpt_pro_credits") || "3");
     const s1 = document.createElement("script");
@@ -217,6 +226,103 @@ function togglePlus() {
 function closePlus() {
   const m = document.getElementById("plusMenu");
   if (m) m.style.display = "none";
+}
+
+function openAttachmentPicker(inputId) {
+  closePlus();
+  document.getElementById(inputId)?.click();
+}
+
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error("Unable to read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function prepareImage(file) {
+  const image = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Unable to process image")), "image/jpeg", 0.82);
+  });
+  if (blob.size > MAX_ATTACHMENT_SIZE) throw new Error("Image is too large after compression");
+  return {
+    content: await readFileAsDataURL(blob),
+    previewUrl: URL.createObjectURL(blob)
+  };
+}
+
+async function handleAttachmentSelection(input) {
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  const extension = file.name.split(".").pop().toLowerCase();
+  const isImage = ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type);
+  const isPdf = file.type === "application/pdf" || extension === "pdf";
+  const isText = file.type.startsWith("text/") ||
+    ["csv", "html", "json", "log", "md", "xml"].includes(extension) ||
+    file.type === "application/json";
+  if (!isImage && !isPdf && !isText) {
+    alert("केवल इमेज, PDF या टेक्स्ट फ़ाइलें (TXT, MD, CSV, JSON, HTML, XML, LOG) समर्थित हैं।");
+    return;
+  }
+  if (file.size > (isImage ? 15 : 3) * 1024 * 1024) {
+    alert(isImage ? "कृपया 15 MB से छोटी इमेज चुनें।" : "कृपया 3 MB से छोटी फ़ाइल चुनें।");
+    return;
+  }
+
+  try {
+    const preparedImage = isImage ? await prepareImage(file) : null;
+    const content = isText ? await file.text() : preparedImage?.content || await readFileAsDataURL(file);
+    if (selectedAttachment?.previewUrl) URL.revokeObjectURL(selectedAttachment.previewUrl);
+    selectedAttachment = {
+      name: file.name,
+      kind: isImage ? "image" : isPdf ? "pdf" : "text",
+      content,
+      previewUrl: preparedImage?.previewUrl || ""
+    };
+    const preview = document.getElementById("attachmentPreview");
+    const thumbnail = document.getElementById("attachmentThumbnail");
+    const icon = document.getElementById("attachmentIcon");
+    const name = document.getElementById("attachmentName");
+    if (preview && thumbnail && icon && name) {
+      preview.style.display = "flex";
+      name.textContent = file.name;
+      if (isImage) {
+        thumbnail.src = selectedAttachment.previewUrl;
+        thumbnail.style.display = "block";
+        icon.style.display = "none";
+      } else {
+        thumbnail.removeAttribute("src");
+        thumbnail.style.display = "none";
+        icon.style.display = "inline";
+        icon.textContent = isPdf ? "📕" : "📄";
+      }
+    }
+  } catch (error) {
+    removeAttachment();
+    alert("फ़ाइल पढ़ी नहीं जा सकी। कृपया दूसरी फ़ाइल चुनें।");
+  }
+}
+
+function removeAttachment() {
+  if (selectedAttachment?.previewUrl) URL.revokeObjectURL(selectedAttachment.previewUrl);
+  selectedAttachment = null;
+  const preview = document.getElementById("attachmentPreview");
+  const thumbnail = document.getElementById("attachmentThumbnail");
+  if (preview) preview.style.display = "none";
+  if (thumbnail) {
+    thumbnail.removeAttribute("src");
+    thumbnail.style.display = "none";
+  }
 }
 
 function openModal(id) {
@@ -291,18 +397,25 @@ function runProTool() {
 async function sendMessage(overridePrompt = null, displayLabel = null) {
   const inp = document.getElementById("userInput");
   const rawText = overridePrompt || (inp ? inp.value.trim() : "");
-  if (!rawText) return;
+  const attachment = selectedAttachment;
+  if (!rawText && !attachment) return;
+  const userPrompt = rawText || (attachment.kind === "image"
+    ? "Please describe and analyze this image."
+    : `Please read and summarize the attached file "${attachment.name}".`);
+  const userMessage = attachment
+    ? (rawText ? `${rawText}\n📎 ${attachment.name}` : `📎 ${attachment.name}`)
+    : rawText;
 
   const w = document.getElementById("welcomeBox");
   if (w) w.style.display = "none";
 
-  appendMessage("user", displayLabel || rawText);
+  appendMessage("user", displayLabel || userMessage);
   if (!overridePrompt && inp) {
     inp.value = "";
     inp.style.height = "auto";
   }
 
-  if (!overridePrompt && /(फोटो बनाओ|चित्र बनाओ|इमेज बनाओ|image बनाओ|draw |generate image)/i.test(rawText)) {
+  if (!attachment && !overridePrompt && /(फोटो बनाओ|चित्र बनाओ|इमेज बनाओ|image बनाओ|draw |generate image)/i.test(rawText)) {
     const cp = rawText.replace(/(फोटो बनाओ|चित्र बनाओ|इमेज बनाओ|image बनाओ|draw |generate image)/gi, "").trim() || rawText;
     const imgBase = "https://pollinations.ai" + "/prompt/";
     const url = imgBase + encodeURIComponent(cp) + "?width=1024&height=1024&nologo=true&seed=" + Date.now();
@@ -322,6 +435,21 @@ async function sendMessage(overridePrompt = null, displayLabel = null) {
   const textNode = aiBubble.querySelector(".ai-body");
 
   const selectedModel = document.getElementById("modelSelect")?.value || "openrouter/free";
+  let messageContent = userPrompt;
+  if (attachment?.kind === "image") {
+    messageContent = [
+      { type: "text", text: userPrompt },
+      { type: "image_url", image_url: { url: attachment.content } }
+    ];
+  } else if (attachment?.kind === "pdf") {
+    messageContent = [
+      { type: "text", text: userPrompt },
+      { type: "file", file: { filename: attachment.name, file_data: attachment.content } }
+    ];
+  } else if (attachment?.kind === "text") {
+    messageContent = `${userPrompt}\n\n--- ${attachment.name} ---\n${attachment.content}`;
+  }
+
   let ok = false;
   try {
     const res = await fetch("/api/chat", {
@@ -329,11 +457,10 @@ async function sendMessage(overridePrompt = null, displayLabel = null) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: selectedModel,
-        models: ["google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3.5-lightning:free"],
         stream: true,
         messages: [
           { role: "system", content: "तुम CloudGPT Pro AI हो, हिंदी और Hinglish में मदद करने वाले स्मार्ट असिस्टेंट।" },
-          { role: "user", content: rawText }
+          { role: "user", content: messageContent }
         ]
       })
     });
@@ -377,8 +504,9 @@ async function sendMessage(overridePrompt = null, displayLabel = null) {
 
   if (sendBtn) sendBtn.disabled = false;
   if (ok) {
-    saveHistory(rawText, textNode.textContent);
+    saveHistory(userMessage, textNode.textContent);
     addShareButtons(aiBubble, textNode.textContent);
+    if (attachment) removeAttachment();
   }
 }
 

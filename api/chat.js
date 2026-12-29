@@ -6,9 +6,14 @@ export default async function handler(req, res) {
     "google/gemma-4-26b-a4b-it:free",
     "nvidia/nemotron-3.5-lightning:free"
   ];
+  const visionFallbackModels = ["google/gemini-2.0-flash-exp:free"];
 
   try {
     const chatRequest = req.body || {};
+    const hasVisionInput = chatRequest.messages?.some((message) =>
+      Array.isArray(message?.content) &&
+      message.content.some((part) => part.type === "image_url" || part.type === "file")
+    );
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
@@ -20,7 +25,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         ...chatRequest,
         model: chatRequest.model || "openrouter/free",
-        models: fallbackModels,
+        models: hasVisionInput ? visionFallbackModels : fallbackModels,
         stream: true
       })
     });
