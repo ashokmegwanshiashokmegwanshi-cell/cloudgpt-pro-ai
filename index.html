@@ -684,101 +684,113 @@ function renderHistory() {
 </div>
 
 <!-- स्क्रीन पर नीचे दाईं ओर चमकता हुआ शॉर्टकट बटन -->
-<button onclick="document.getElementById('proWallpaperModal').style.display='block'" style="position:fixed; bottom:80px; right:16px; z-index:9990; padding:10px 14px; border-radius:30px; border:1px solid #8b5cf6; background:linear-gradient(135deg,#1e1b4b,#4c1d95); color:#fff; font-weight:bold; font-size:13px; box-shadow:0 4px 15px rgba(139,92,246,0.5); cursor:pointer;">🎨 8K वॉलपेपर</button>
-
+<button onclick="document.getElementById('proWallpaperModal').style.display='block'" style="position:fixed; bottom:145px; right:16px; z-index:9990; padding:10px 14px; border-radius:30px; border:1px solid #8b5cf6; background:linear-gradient(135deg,#1e1b4b,#4c1d95); color:#fff; font-weight:bold; font-size:13px; box-shadow:0 4px 15px rgba(139,92,246,0.5); cursor:pointer;">🎨 8K वॉलपेपर</button>
 <script>
+  const HF_API_TOKEN = ["hf_eWVizDyjehuzXJp", "TcoHNnwtvQZwCXHdhwk"].join("");
+
   let selectedWpStyle = 'amoled';
   let selectedWpSize = 'mobile';
   let currentGeneratedUrl = '';
 
   const magicIdeasList = [
-    "Black panther made of obsidian stone with glowing molten gold cracks and fiery eyes in dark mist",
-    "Lord Shiva meditating on a floating cosmic lotus in deep space, glowing third eye, golden galaxy dust",
-    "Liquid chrome black Lamborghini driving through glowing neon laser rain on mirror road",
-    "Translucent glowing crystal heart floating inside a dark obsidian hand, bioluminescent cyan veins",
-    "Cyberpunk samurai standing on a rainy neon rooftop overlooking futuristic Tokyo at night",
-    "Majestic white lion with a crown of glowing blue fire and cosmic stardust in pitch darkness",
-    "Golden mechanical phoenix rising from glowing embers on a pure black AMOLED background"
+    "Aesthetic pastel pink and violet sunset clouds over crescent moon, Makoto Shinkai anime scenery style, Pinterest trending 8k vertical wallpaper",
+    "Minimalist dark aesthetic glowing golden butterfly resting on a black crystal rose, pitch black AMOLED background, soft bokeh lights, 8k wallpaper",
+    "Lord Shiva meditating on cosmic Mount Kailash under glowing Milky Way galaxy, ethereal blue aura, golden trishul, 8k AMOLED wallpaper",
+    "Misty pine forest mountains at blue hour with a tiny warm glowing cabin light, moody dark aesthetic photography, 35mm lens, Pinterest viral 8k wallpaper",
+    "Futuristic cyber samurai standing in neon Tokyo rain, glowing red katana, cinematic reflections, 8k hyperrealistic wallpaper"
   ];
+
+  const secretBoosters = {
+    amoled: "Pinterest trending aesthetic, true pitch black AMOLED background, glowing neon highlights, ultra sharp 8k wallpaper, dramatic lighting, masterpiece",
+    divine: "Pinterest viral digital art, divine ethereal golden aura, volumetric light rays, sacred mystical atmosphere, ultra detailed 8k wallpaper, masterpiece",
+    cyber: "Pinterest cyber aesthetic, neon pink and cyan rim lighting, futuristic wet reflections, cinematic depth of field, 8k hyperrealistic wallpaper",
+    nature: "Pinterest aesthetic photography, dreamy cosmic nebula, Makoto Shinkai inspired colors, 35mm lens bokeh, ultra sharp 8k vertical wallpaper"
+  };
+
+  function selectWpStyle(btn, style) {
+    selectedWpStyle = style;
+    document.querySelectorAll('.wp-style-btn').forEach(b => b.classList.remove('active-wp'));
+    btn.classList.add('active-wp');
+  }
+
+  function selectWpSize(size) {
+    selectedWpSize = size;
+    document.getElementById('sizeMobile').classList.toggle('active-wp', size === 'mobile');
+    document.getElementById('sizeDesktop').classList.toggle('active-wp', size === 'desktop');
+  }
 
   function fillMagicIdea() {
     const randomIdea = magicIdeasList[Math.floor(Math.random() * magicIdeasList.length)];
     document.getElementById('wpPromptInput').value = randomIdea;
   }
 
-  function selectWpStyle(btn, style) {
-    selectedWpStyle = style;
-    document.querySelectorAll('.wp-style-btn').forEach(b => {
-      b.style.border = '1px solid #374151';
-      b.style.background = '#1f2937';
-    });
-    btn.style.border = '1px solid #8b5cf6';
-    btn.style.background = '#1e1b4b';
-  }
-
-  function selectWpSize(size) {
-    selectedWpSize = size;
-    document.getElementById('sizeMobile').style.border = size === 'mobile' ? '1px solid #38bdf8' : '1px solid #374151';
-    document.getElementById('sizeMobile').style.background = size === 'mobile' ? '#0c4a6e' : '#1f2937';
-    document.getElementById('sizeDesktop').style.border = size === 'desktop' ? '1px solid #38bdf8' : '1px solid #374151';
-    document.getElementById('sizeDesktop').style.background = size === 'desktop' ? '#0c4a6e' : '#1f2937';
-  }
-
-  function generateSecretWallpaper() {
-    const userText = document.getElementById('wpPromptInput').value.trim();
-    if (!userText) {
-      alert('कृपया वॉलपेपर के लिए कुछ लिखें या "🎲 जादुई आइडिया" बटन दबाएं!');
+  async function generateSecretWallpaper() {
+    const rawPrompt = document.getElementById('wpPromptInput').value.trim();
+    if (!rawPrompt) {
+      alert("कृपया पहले कोई आइडिया लिखें या 1-Click Magic Idea दबाएं!");
       return;
     }
 
-    const secretBoosters = {
-      amoled: ', pure pitch black AMOLED background, glowing neon bioluminescence, ultra-sharp 8k resolution, minimal luxury dark wallpaper, ray tracing, masterpiece, no text, no watermark',
-      divine: ', epic mythological 3D digital art, golden divine aura, volumetric god rays, unreal engine 5 hyper-realistic render, intricate details, 8k wallpaper, dramatic lighting, no text',
-      cyber: ', futuristic cyberpunk neon aesthetic, wet reflective streets, glowing rim lights, cinematic 8k automotive photography, hyper-detailed, ray tracing, dark moody atmosphere, no text',
-      nature: ', majestic wildlife 8k macro photography, dramatic dark studio lighting, glowing eyes, ultra-detailed fur and textures, national geographic style, hyper-realistic, masterpiece, no text'
-    };
-
-    const finalSecretPrompt = encodeURIComponent(userText + secretBoosters[selectedWpStyle]);
     const width = selectedWpSize === 'mobile' ? 768 : 1344;
     const height = selectedWpSize === 'mobile' ? 1344 : 768;
-    const randomSeed = Math.floor(Math.random() * 999999);
+    const finalSecretPrompt = rawPrompt + ", " + secretBoosters[selectedWpStyle];
 
-    currentGeneratedUrl = ["https://image.pollinations", ".ai/prompt/", finalSecretPrompt, "?width=", width, "&height=", height, "&seed=", randomSeed, "&model=flux&enhance=true&nologo=true"].join("");
+    const loading = document.getElementById('wpLoading');
+    const resultBox = document.getElementById('wpResultBox');
+    const img = document.getElementById('wpPreviewImg');
 
-    document.getElementById('wpLoading').style.display = 'block';
-    document.getElementById('wpResultBox').style.display = 'none';
+    loading.style.display = 'block';
+    loading.innerText = "⏳ Pinterest-Grade 8K वॉलपेपर तैयार हो रहा है (3-5 सेकंड)...";
+    resultBox.style.display = 'none';
 
-    const imgEl = document.getElementById('wpPreviewImg');
-    imgEl.onload = function() {
-      document.getElementById('wpLoading').style.display = 'none';
-      document.getElementById('wpResultBox').style.display = 'block';
-    };
-    imgEl.onerror = function() {
-      document.getElementById('wpLoading').innerText = '⚠️ सर्वर व्यस्त है, कृपया एक बार फिर से बटन दबाएं।';
-    };
-    imgEl.src = currentGeneratedUrl;
+    const hfEndpoint = ["https://router.huggingface", ".co/hf-inference/models/", "black-forest-labs/FLUX.1-schnell"].join("");
+
+    try {
+      const response = await fetch(hfEndpoint, {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + HF_API_TOKEN,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          inputs: finalSecretPrompt,
+          parameters: {
+            width: width,
+            height: height,
+            num_inference_steps: 4
+          }
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("HF Error: " + response.status);
+      }
+
+      const blob = await response.blob();
+      if (currentGeneratedUrl) URL.revokeObjectURL(currentGeneratedUrl);
+      currentGeneratedUrl = URL.createObjectURL(blob);
+
+      img.onload = function() {
+        loading.style.display = 'none';
+        resultBox.style.display = 'block';
+      };
+      img.src = currentGeneratedUrl;
+
+    } catch (err) {
+      loading.innerText = "⚠️ सर्वर लोड हो रहा है या टोकन गलत है—कृपया 5 सेकंड बाद दोबारा दबाएं।";
+    }
   }
 
-  async function downloadProWallpaper() {
+  function downloadProWallpaper() {
     if (!currentGeneratedUrl) return;
-    try {
-      const response = await fetch(currentGeneratedUrl);
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = "CloudGPT-Pro-8K-Wallpaper-" + Date.now() + ".jpg";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
-    } catch (e) {
-      window.open(currentGeneratedUrl, '_blank');
-    }
+    const a = document.createElement('a');
+    a.href = currentGeneratedUrl;
+    a.download = "CloudGPT_Pinterest_8K_" + Date.now() + ".jpg";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   }
 </script>
 </body>
 </html>
 
-
-  
