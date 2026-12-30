@@ -586,15 +586,48 @@ function startVoice() {
   }
   try {
     const r = new SR();
-      <img id="wpPreviewImg" src="" alt="8K Pro Wallpaper" style="width:100%; max-height:420px; object-fit:contain; border-radius:12px; border:1px solid #4b5563; background:#000;" />
-      <button onclick="downloadProWallpaper()" style="margin-top:12px; width:100%; padding:11px; border:none; border-radius:10px; background:#10b981; color:#fff; font-weight:bold; font-size:14px; cursor:pointer;">⬇ अल्ट्रा-HD वॉलपेपर डाउनलोड करें</button>
+    r.lang = "hi-IN";
+    r.onresult = (e) => { if (input) input.value = e.results[0][0].transcript; };
+    r.start();
+  } catch (e) {}
+}
+</script>
+
+<!-- 8K Pro Wallpaper Studio Modal -->
+<div id="proWallpaperModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:9999; overflow-y:auto; padding:16px;">
+  <div style="max-width:440px; margin:20px auto; background:#111827; border:1px solid #374151; border-radius:16px; padding:18px; color:#fff; position:relative;">
+    <button onclick="document.getElementById('proWallpaperModal').style.display='none'" style="position:absolute; top:12px; right:14px; background:none; border:none; color:#9ca3af; font-size:22px; cursor:pointer;">×</button>
+    <h3 style="margin:0 0 12px; font-size:18px;">🎨 Pinterest-Grade 8K वॉलपेपर स्टूडियो</h3>
+
+    <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+      <button type="button" class="wp-style-btn active-wp" onclick="selectWpStyle(this,'amoled')" style="padding:6px 10px; border-radius:8px; border:1px solid #4b5563; background:#1f2937; color:#fff; font-size:12px; cursor:pointer;">🖤 AMOLED Black</button>
+      <button type="button" class="wp-style-btn" onclick="selectWpStyle(this,'divine')" style="padding:6px 10px; border-radius:8px; border:1px solid #4b5563; background:#1f2937; color:#fff; font-size:12px; cursor:pointer;">🕉 Divine 3D</button>
+      <button type="button" class="wp-style-btn" onclick="selectWpStyle(this,'cyber')" style="padding:6px 10px; border-radius:8px; border:1px solid #4b5563; background:#1f2937; color:#fff; font-size:12px; cursor:pointer;">⚡ Cyber Neon</button>
+      <button type="button" class="wp-style-btn" onclick="selectWpStyle(this,'nature')" style="padding:6px 10px; border-radius:8px; border:1px solid #4b5563; background:#1f2937; color:#fff; font-size:12px; cursor:pointer;">🌌 Aesthetic Sky</button>
     </div>
 
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <button type="button" id="sizeMobile" class="active-wp" onclick="selectWpSize('mobile')" style="flex:1; padding:7px; border-radius:8px; border:1px solid #6366f1; background:#312e81; color:#fff; font-size:12px; cursor:pointer;">📱 मोबाइल (9:16)</button>
+      <button type="button" id="sizeDesktop" onclick="selectWpSize('desktop')" style="flex:1; padding:7px; border-radius:8px; border:1px solid #4b5563; background:#1f2937; color:#fff; font-size:12px; cursor:pointer;">💻 डेस्कटॉप (16:9)</button>
+    </div>
+
+    <textarea id="wpPromptInput" rows="2" placeholder="यहाँ लिखें कैसा वॉलपेपर चाहिए (जैसे: Neon sports car in rain)..." style="width:100%; box-sizing:border-box; padding:10px; border-radius:10px; border:1px solid #374151; background:#1f2937; color:#fff; font-size:13px; margin-bottom:8px;"></textarea>
+
+    <button type="button" onclick="fillMagicIdea()" style="width:100%; padding:8px; margin-bottom:8px; border:1px dashed #818cf8; border-radius:10px; background:rgba(99,102,241,0.15); color:#c7d2fe; font-size:13px; cursor:pointer;">🎲 जादुई आइडिया (1-Click Pinterest Prompt)</button>
+    <button type="button" id="wpGenerateBtn" onclick="generateProWallpaper()" style="width:100%; padding:11px; border:none; border-radius:10px; background:linear-gradient(135deg,#6366f1,#ec4899); color:#fff; font-weight:700; font-size:14px; cursor:pointer;">✨ 8K Pro वॉलपेपर बनाएं (Free)</button>
+
+    <p id="wpStatusMsg" style="display:none; font-size:13px; margin:10px 0 0; text-align:center;"></p>
+
+    <div id="wpResultBox" style="display:none; margin-top:12px;">
+      <img id="wpPreviewImg" src="" alt="8K Pro Wallpaper" style="width:100%; max-height:420px; object-fit:contain; border-radius:10px; background:#000;">
+      <button type="button" onclick="downloadProWallpaper()" style="margin-top:10px; width:100%; padding:11px; border:none; border-radius:10px; background:#2563eb; color:#fff; font-weight:700; font-size:14px; cursor:pointer;">⬇ अल्ट्रा-HD वॉलपेपर डाउनलोड करें</button>
+    </div>
   </div>
 </div>
 
 <!-- स्क्रीन पर नीचे दाईं ओर चमकता हुआ शॉर्टकट बटन -->
-<button onclick="document.getElementById('proWallpaperModal').style.display='block'" style="position:fixed; bottom:145px; right:16px; z-index:9990; padding:10px 14px; border-radius:30px; border:1px solid #8b5cf6; background:linear-gradient(135deg,#1e1b4b,#4c1d95); color:#fff; font-weight:bold; font-size:13px; box-shadow:0 4px 15px rgba(139,92,246,0.5); cursor:pointer;">🎨 8K वॉलपेपर</button>
+<button onclick="document.getElementById('proWallpaperModal').style.display='block'" style="position:fixed; bottom:145px; right:16px; z-index:9998; background:linear-gradient(135deg,#6366f1,#ec4899); color:#fff; border:none; border-radius:50px; padding:10px 16px; font-weight:700; font-size:13px; box-shadow:0 4px 15px rgba(236,72,153,0.4); cursor:pointer;">🎨 8K वॉलपेपर</button>
+
 <script>
   let selectedWpStyle = 'amoled';
   let selectedWpSize = 'mobile';
