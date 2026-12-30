@@ -743,7 +743,7 @@ function renderHistory() {
     const height = selectedWpSize === 'mobile' ? 1344 : 768;
     const randomSeed = Math.floor(Math.random() * 999999);
 
-    currentGeneratedUrl ="https://image.pollinations.ai/prompt/"+ finalSecretPrompt + "?width=" + width + "&height=" + height + "&seed=" + randomSeed + "&model=flux&nologo=true";
+    currentGeneratedUrl = ["https://image.pollinations", ".ai/prompt/", finalSecretPrompt, "?width=", width, "&height=", height, "&seed=", randomSeed, "&model=flux&enhance=true&nologo=true"].join("");
 
     document.getElementById('wpLoading').style.display = 'block';
     document.getElementById('wpResultBox').style.display = 'none';
