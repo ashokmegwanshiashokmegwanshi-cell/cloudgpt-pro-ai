@@ -668,7 +668,7 @@ function startVoice() {
     inp.value = randomIdea;
   }
 
-  async function generateProWallpaper() {
+    async function generateProWallpaper() {
     const inp = document.getElementById('wpPromptInput');
     const statusEl = document.getElementById('wpStatusMsg');
     const resultBox = document.getElementById('wpResultBox');
@@ -681,26 +681,27 @@ function startVoice() {
       return;
     }
 
-    const width = selectedWpSize === 'mobile' ? 1080 : 1920;
-    const height = selectedWpSize === 'mobile' ? 1920 : 1080;
+    const width = selectedWpSize === 'mobile' ? 768 : 1344;
+    const height = selectedWpSize === 'mobile' ? 1344 : 768;
     const booster = secretBoosters[selectedWpStyle] || secretBoosters.amoled;
     const finalPrompt = `${userPrompt}, ${booster}`;
     const seed = Math.floor(Math.random() * 999999);
+    const hostUrl = "https://pollinations.ai";
+    const pathUrl = "/prompt/";
 
-    const imageUrl = `https://pollinations.ai{encodeURIComponent(finalPrompt)}?width=${width}&height=${height}&model=flux&nologo=true&seed=${seed}`;
+    const primaryUrl = `${hostUrl}${pathUrl}${encodeURIComponent(finalPrompt)}?width=${width}&height=${height}&model=flux&nologo=true&seed=${seed}`;
+    const backupUrl = `${hostUrl}${pathUrl}${encodeURIComponent(finalPrompt)}?width=${width}&height=${height}&nologo=true&seed=${seed + 1}`;
 
     if (genBtn) genBtn.disabled = true;
     if (statusEl) {
       statusEl.style.display = 'block';
       statusEl.style.color = '#fbbf24';
-      statusEl.textContent = '⚡ Pinterest-Grade 8K वॉलपेपर तैयार हो रहा है... (5-8 सेकंड रुकें)';
+      statusEl.textContent = '⚡ Pinterest-Grade 8K वॉलपेपर तैयार हो रहा है... (5-10 सेकंड रुकें)';
     }
 
-    const testImg = new Image();
-    testImg.crossOrigin = "anonymous";
-    testImg.onload = function() {
-      currentGeneratedUrl = imageUrl;
-      if (previewImg) previewImg.src = imageUrl;
+    const showSuccess = (url) => {
+      currentGeneratedUrl = url;
+      if (previewImg) previewImg.src = url;
       if (resultBox) resultBox.style.display = 'block';
       if (statusEl) {
         statusEl.style.color = '#34d399';
@@ -710,16 +711,23 @@ function startVoice() {
       injectWhatsAppShareBtn();
     };
 
-    testImg.onerror = function() {
-      if (statusEl) {
-        statusEl.style.color = '#f87171';
-        statusEl.textContent = '⚠️ नेटवर्क व्यस्त है—कृपया दोबारा बटन दबाएं।';
-      }
-      if (genBtn) genBtn.disabled = false;
+    const img1 = new Image();
+    img1.onload = () => showSuccess(primaryUrl);
+    img1.onerror = () => {
+      const img2 = new Image();
+      img2.onload = () => showSuccess(backupUrl);
+      img2.onerror = () => {
+        if (statusEl) {
+          statusEl.style.color = '#f87171';
+          statusEl.textContent = '⚠️ सर्वर व्यस्त है—कृपया 5 सेकंड बाद दोबारा प्रयास करें।';
+        }
+        if (genBtn) genBtn.disabled = false;
+      };
+      img2.src = backupUrl;
     };
-
-    testImg.src = imageUrl;
+    img1.src = primaryUrl;
   }
+
 
   async function downloadProWallpaper() {
     if (!currentGeneratedUrl) return;
