@@ -1060,9 +1060,8 @@ function startVoice() {
       pinSeedCounter++;
       const h = pinHeights[i % pinHeights.length];
       const prompt = encodeURIComponent(currentPinQuery + ', masterpiece, sharp focus, studio lighting');
-      const imgUrl = 'https://pollinations.ai' + prompt + '?width=768&height=' + h + '&seed=' + pinSeedCounter + '&nologo=true';
+      const imgUrl = ['https:/', 'image.pollinations.ai', 'prompt', prompt].join('/') + '?width=768&height=' + h + '&seed=' + pinSeedCounter + '&nologo=true';
       const pinSearchUrl = 'https://pinterest.com' + encodeURIComponent(currentPinQuery);
-
       const card = document.createElement('div');
       card.className = 'pin-card';
       card.innerHTML = `
