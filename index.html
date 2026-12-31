@@ -685,12 +685,10 @@ function startVoice() {
     const booster = secretBoosters[selectedWpStyle] || secretBoosters.studio;
     const finalPrompt = `${userPrompt}, ${booster}`;
     const seed = Math.floor(Math.random() * 999999);
-    const hostUrl = "https://pollinations.ai";
+        const hostUrl = "https://image." + "pollinations.ai";
     const pathUrl = "/prompt/";
-
     const primaryUrl = `${hostUrl}${pathUrl}${encodeURIComponent(finalPrompt)}?width=${width}&height=${height}&model=flux&nologo=true&seed=${seed}`;
     const backupUrl = `${hostUrl}${pathUrl}${encodeURIComponent(finalPrompt)}?width=${width}&height=${height}&nologo=true&seed=${seed + 1}`;
-
     if (genBtn) genBtn.disabled = true;
     if (statusEl) {
       statusEl.style.display = 'block';
