@@ -691,8 +691,8 @@ function startVoice() {
     const hostUrl = "https://image." + "pollinations.ai";
     const pathUrl = "/prompt/";
 
-    const primaryUrl = hostUrl + pathUrl + encodeURIComponent(finalPrompt) + "?width=" + width + "&height=" + height + "&model=flux&nologo=true&seed=" + seed;
-    const backupUrl = hostUrl + pathUrl + encodeURIComponent(finalPrompt) + "?width=" + width + "&height=" + height + "&nologo=true&seed=" + (seed + 1);
+        const primaryUrl = hostUrl + pathUrl + encodeURIComponent(finalPrompt) + "?width=" + width + "&height=" + height + "&nologo=true&seed=" + seed;
+    const backupUrl = "https://pollinations.ai" + pathUrl + encodeURIComponent(finalPrompt) + "?width=" + width + "&height=" + height + "&nologo=true&seed=" + (seed + 1);
 
     if (genBtn) genBtn.disabled = true;
     if (statusEl) {
