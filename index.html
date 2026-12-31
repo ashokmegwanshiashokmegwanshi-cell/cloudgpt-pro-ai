@@ -829,7 +829,7 @@ function startVoice() {
     position: fixed;
     inset: 0;
     background: #0b0f19;
-    z-index: 99999;
+    z-index: 999999;
     overflow-y: auto;
     font-family: 'Segoe UI', sans-serif;
     color: #fff;
@@ -837,7 +837,7 @@ function startVoice() {
   .pin-header {
     position: sticky;
     top: 0;
-    background: rgba(11, 15, 25, 0.95);
+    background: rgba(11, 15, 25, 0.96);
     backdrop-filter: blur(12px);
     padding: 12px 16px;
     border-bottom: 1px solid #1e293b;
@@ -851,20 +851,17 @@ function startVoice() {
     margin-bottom: 10px;
   }
   .pin-brand {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 700;
     color: #ff3b5c;
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
   .pin-close-btn {
     background: #1e293b;
     color: #fff;
-    border: none;
+    border: 1px solid #334155;
     padding: 6px 14px;
     border-radius: 20px;
-    font-size: 14px;
+    font-size: 13px;
     cursor: pointer;
   }
   .pin-search-box {
@@ -931,12 +928,11 @@ function startVoice() {
     overflow: hidden;
     margin-bottom: 14px;
     border: 1px solid #1e293b;
-    position: relative;
   }
   .pin-card img {
     width: 100%;
     display: block;
-    min-height: 180px;
+    min-height: 190px;
     object-fit: cover;
     background: #1e293b;
   }
@@ -1005,10 +1001,10 @@ function startVoice() {
       <button class="pin-close-btn" onclick="closePinterestHub()">✕ बंद करें</button>
     </div>
     <div class="pin-search-box">
-      <input type="text" id="pinSearchInput" placeholder="Pinterest 8K बैकग्राउंड खोजें (जैसे: Bokeh, Neon Wings, Bike)..." onkeypress="if(event.key==='Enter') searchPins()">
+      <input type="text" id="pinSearchInput" placeholder="Pinterest 8K बैकग्राउंड खोजें (Bokeh, Neon Wings, Bike)..." onkeypress="if(event.key==='Enter') searchPins()">
       <button onclick="searchPins()">खोजें</button>
     </div>
-    <div class="pin-cats" id="pinCategories">
+    <div class="pin-cats">
       <button class="pin-cat-btn active" onclick="selectPinCat(this, 'photo editing bokeh background 8k')">🔥 Trending</button>
       <button class="pin-cat-btn" onclick="selectPinCat(this, 'cb photo editing background hd')">📸 CB Editing BG</button>
       <button class="pin-cat-btn" onclick="selectPinCat(this, 'neon angel wings dark background 8k')">🪽 Neon Wings</button>
@@ -1059,13 +1055,13 @@ function startVoice() {
 
   function loadMorePins() {
     const grid = document.getElementById('pinMasonryGrid');
-    const heights =;
+    const pinHeights = new Array(1024, 1280, 960, 1152);
     for (let i = 0; i < 8; i++) {
       pinSeedCounter++;
-      const h = heights[i % heights.length];
+      const h = pinHeights[i % pinHeights.length];
       const prompt = encodeURIComponent(currentPinQuery + ', masterpiece, sharp focus, studio lighting');
-      const imgUrl = `https://pollinations.ai{prompt}?width=768&height=${h}&seed=${pinSeedCounter}&nologo=true`;
-      const pinSearchUrl = `https://pinterest.com{encodeURIComponent(currentPinQuery)}`;
+      const imgUrl = 'https://pollinations.ai' + prompt + '?width=768&height=' + h + '&seed=' + pinSeedCounter + '&nologo=true';
+      const pinSearchUrl = 'https://pinterest.com' + encodeURIComponent(currentPinQuery);
 
       const card = document.createElement('div');
       card.className = 'pin-card';
@@ -1099,7 +1095,7 @@ function startVoice() {
         if (addWatermark) {
           const pad = Math.round(canvas.width * 0.03);
           const fontSize = Math.max(18, Math.round(canvas.width * 0.032));
-          ctx.font = `bold ${fontSize}px sans-serif`;
+          ctx.font = 'bold ' + fontSize + 'px sans-serif';
           const text = '✨ CloudGPT Pro AI';
           const textW = ctx.measureText(text).width;
           ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
@@ -1109,7 +1105,7 @@ function startVoice() {
         }
 
         const link = document.createElement('a');
-        link.download = `CloudGPT_Pro_8K_${Date.now()}.jpg`;
+        link.download = 'CloudGPT_Pro_8K_' + Date.now() + '.jpg';
         link.href = canvas.toDataURL('image/jpeg', 0.95);
         link.click();
       };
@@ -1119,18 +1115,15 @@ function startVoice() {
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('button, a').forEach(el => {
-      if (el.textContent && el.textContent.includes('8K वॉलपेपर')) {
-        el.onclick = function(e) {
-          e.preventDefault();
-          openPinterestHub();
-        };
-      }
-    });
-  });
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, a');
+    if (btn && btn.textContent && btn.textContent.includes('8K वॉलपेपर')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openPinterestHub();
+    }
+  }, true);
 </script>
 <!-- ====== PINTEREST-STYLE LIVE 8K WALLPAPER HUB END ====== -->
-
 </body>
 </html>
