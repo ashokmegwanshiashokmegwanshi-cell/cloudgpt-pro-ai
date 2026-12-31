@@ -782,30 +782,32 @@ statusEl.textContent = '✅ CloudGPT Pro AI वॉटरमार्क के �
 window.open(currentGeneratedUrl, '_blank');
 }
 }
-async function shareProWallpaper() {
-if (!currentGeneratedUrl) return;
-const btn = document.getElementById('wpShareAllBtn');
-const origText = btn ? btn.textContent : '';
-const shareText = 🔥 मैंने CloudGPT Pro AI से यह कमाल का 8K Pinterest बैकग्राउंड बनाया है!\n👉 आप भी फ्री में बनाएं: https://cloudgpt-pro-ai.vercel.app/;
-if (btn) btn.textContent = '⏳ शेयर मेन्यू खुल रहा है...';
-try {
-const blob = await buildBrandedBlob();
-const file = new File([blob], 'CloudGPT-Pro-AI-8K.jpg', { type: 'image/jpeg' });
-if (navigator.canShare && navigator.canShare({ files: [file] })) {
-await navigator.share({ title: 'CloudGPT Pro AI', text: shareText, files: [file] });
-} else if (navigator.share) {
-await navigator.share({ title: 'CloudGPT Pro AI', text: shareText, url: 'https://cloudgpt-pro-ai.vercel.app/' });
-} else {
-window.open(https://wa.me{encodeURIComponent(shareText + '\n' + currentGeneratedUrl)}, '_blank');
-}
-} catch (e) {
-if (e.name !== 'AbortError') {
-window.open(https://wa.me{encodeURIComponent(shareText + '\n' + currentGeneratedUrl)}, '_blank');
-}
-} finally {
-if (btn) btn.textContent = origText;
-}
-  }
+  async function shareProWallpaper() {
+    if (!currentGeneratedUrl) return;
+    const btn = document.getElementById('wpShareAllBtn');
+    const origText = btn ? btn.textContent : '';
+    const shareText = "🔥 मैंने CloudGPT Pro AI से यह कमाल का 8K Pinterest बैकग्राउंड बनाया है! 👉 आप भी फ्री में बनाएं: https://vercel.app";
+    const waBase = "https://wa.me" + "/?text=";
+    if (btn) btn.textContent = '⏳ शेयर मेन्यू खुल रहा है...';
+
+    try {
+      const blob = await buildBrandedBlob();
+      const file = new File([blob], 'CloudGPT-Pro-AI-8K.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: 'CloudGPT Pro AI', text: shareText, files: [file] });
+      } else if (navigator.share) {
+        await navigator.share({ title: 'CloudGPT Pro AI', text: shareText, url: 'https://vercel.app' });
+      } else {
+        window.open(waBase + encodeURIComponent(shareText + " " + currentGeneratedUrl), '_blank');
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        window.open(waBase + encodeURIComponent(shareText + " " + currentGeneratedUrl), '_blank');
+      }
+    } finally {
+      if (btn) btn.textContent = origText;
+    }
+      }
   </script>
 </body>
 </html>
