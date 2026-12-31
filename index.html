@@ -1053,22 +1053,23 @@ function startVoice() {
     loadMorePins();
   }
 
-    function loadMorePins() {
+      function loadMorePins() {
     const grid = document.getElementById('pinMasonryGrid');
     const pinHeights = new Array(1024, 1280, 960, 1152);
-    for (let i = 0; i < 4; i++) {
+    const cleanTag = currentPinQuery.replace(/8k|ultra|hd|wallpaper|photo|editing|background/gi, '').trim().split(' ').slice(0, 2).join(',') || 'wallpaper,neon';
+
+    for (let i = 0; i < 6; i++) {
       pinSeedCounter++;
       const currentSeed = pinSeedCounter;
       const h = pinHeights[i % pinHeights.length];
-      const prompt = encodeURIComponent(currentPinQuery + ', masterpiece, sharp focus, studio lighting');
-      const imgUrl = ['https:/', 'image.pollinations.ai', 'prompt', prompt].join('/') + '?width=768&height=' + h + '&seed=' + currentSeed + '&nologo=true';
-      const backupUrl = ['https:/', 'picsum.photos', 'seed', currentSeed, '768', h].join('/');
+      const realPhotoUrl = ['https:/', 'loremflickr.com', '768', h, encodeURIComponent(cleanTag)].join('/') + '?lock=' + currentSeed;
+      const fallbackUrl = ['https:/', 'picsum.photos', 'seed', currentSeed, '768', h].join('/');
       const pinSearchUrl = ['https:/', 'https://pinterest.com', 'search', 'pins', '?q=' + encodeURIComponent(currentPinQuery)].join('/');
 
       const card = document.createElement('div');
       card.className = 'pin-card';
       card.innerHTML = `
-        <img src="${backupUrl}" data-ai="${imgUrl}" alt="8K Wallpaper" loading="lazy">
+        <img src="${realPhotoUrl}" onerror="this.onerror=null;this.src='${fallbackUrl}'" alt="8K Wallpaper" loading="lazy">
         <div class="pin-actions">
           <div class="pin-btn-row">
             <button class="pin-dl-clean" onclick="downloadPinImg(this.closest('.pin-card').querySelector('img').src, false)">⬇ Clean 8K</button>
@@ -1078,15 +1079,6 @@ function startVoice() {
         </div>
       `;
       grid.appendChild(card);
-
-      setTimeout(() => {
-        const imgEl = card.querySelector('img');
-        const testImg = new Image();
-        testImg.onload = function() {
-          if (testImg.width > 200) imgEl.src = imgUrl;
-        };
-        testImg.src = imgUrl;
-      }, i * 1500);
     }
     }
 
