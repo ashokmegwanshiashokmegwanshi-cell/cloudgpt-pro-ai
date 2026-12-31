@@ -822,5 +822,315 @@ function startVoice() {
     }
   }
 </script>
+  <!-- ====== PINTEREST-STYLE LIVE 8K WALLPAPER HUB START ====== -->
+<style>
+  #pinterestHubModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0b0f19;
+    z-index: 99999;
+    overflow-y: auto;
+    font-family: 'Segoe UI', sans-serif;
+    color: #fff;
+  }
+  .pin-header {
+    position: sticky;
+    top: 0;
+    background: rgba(11, 15, 25, 0.95);
+    backdrop-filter: blur(12px);
+    padding: 12px 16px;
+    border-bottom: 1px solid #1e293b;
+    z-index: 100;
+  }
+  .pin-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .pin-brand {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ff3b5c;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pin-close-btn {
+    background: #1e293b;
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .pin-search-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .pin-search-box input {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 24px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+  }
+  .pin-search-box button {
+    background: #e60023;
+    color: #fff;
+    border: none;
+    padding: 0 18px;
+    border-radius: 24px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pin-cats {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .pin-cats::-webkit-scrollbar { display: none; }
+  .pin-cat-btn {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .pin-cat-btn.active {
+    background: #fff;
+    color: #0b0f19;
+    font-weight: 600;
+  }
+  .pin-masonry {
+    column-count: 2;
+    column-gap: 12px;
+    padding: 14px;
+    max-width: 1200px;
+    margin: auto;
+  }
+  @media (min-width: 768px) {
+    .pin-masonry { column-count: 4; column-gap: 16px; }
+  }
+  .pin-card {
+    break-inside: avoid;
+    background: #161e2e;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    border: 1px solid #1e293b;
+    position: relative;
+  }
+  .pin-card img {
+    width: 100%;
+    display: block;
+    min-height: 180px;
+    object-fit: cover;
+    background: #1e293b;
+  }
+  .pin-actions {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pin-btn-row {
+    display: flex;
+    gap: 6px;
+  }
+  .pin-dl-clean {
+    flex: 1;
+    background: #10b981;
+    color: #fff;
+    border: none;
+    padding: 7px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pin-dl-wm {
+    flex: 1;
+    background: #6366f1;
+    color: #fff;
+    border: none;
+    padding: 7px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pin-ext-link {
+    display: block;
+    text-align: center;
+    background: #273248;
+    color: #f8fafc;
+    text-decoration: none;
+    padding: 5px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+  .pin-load-more {
+    display: block;
+    width: 90%;
+    max-width: 340px;
+    margin: 16px auto 40px;
+    padding: 12px;
+    background: linear-gradient(90deg, #e60023, #ff4d6d);
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+
+<div id="pinterestHubModal">
+  <div class="pin-header">
+    <div class="pin-top-row">
+      <div class="pin-brand">📌 CloudGPT Pinterest 8K Hub</div>
+      <button class="pin-close-btn" onclick="closePinterestHub()">✕ बंद करें</button>
+    </div>
+    <div class="pin-search-box">
+      <input type="text" id="pinSearchInput" placeholder="Pinterest 8K बैकग्राउंड खोजें (जैसे: Bokeh, Neon Wings, Bike)..." onkeypress="if(event.key==='Enter') searchPins()">
+      <button onclick="searchPins()">खोजें</button>
+    </div>
+    <div class="pin-cats" id="pinCategories">
+      <button class="pin-cat-btn active" onclick="selectPinCat(this, 'photo editing bokeh background 8k')">🔥 Trending</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this, 'cb photo editing background hd')">📸 CB Editing BG</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this, 'neon angel wings dark background 8k')">🪽 Neon Wings</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this, 'royal palace luxury background 8k')">👑 Royal Palace</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this, 'superbike sports car neon street 8k')">🏍️ Bikes & Cars</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this, 'dreamy aesthetic nature wallpaper 8k')">🌸 Aesthetic</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this, 'lord shiva mahakal trishul 8k wallpaper')">🔱 Mahakal 8K</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this, 'cyberpunk anime city wallpaper 8k')">🎌 Anime & 3D</button>
+    </div>
+  </div>
+
+  <div class="pin-masonry" id="pinMasonryGrid"></div>
+  <button class="pin-load-more" onclick="loadMorePins()">🔄 और नए 8K वॉलपेपर लोड करें</button>
+</div>
+
+<script>
+  let currentPinQuery = 'photo editing bokeh background 8k';
+  let pinSeedCounter = Math.floor(Math.random() * 10000);
+
+  function openPinterestHub() {
+    document.getElementById('pinterestHubModal').style.display = 'block';
+    const grid = document.getElementById('pinMasonryGrid');
+    if (grid.innerHTML.trim() === '') {
+      loadMorePins();
+    }
+  }
+
+  function closePinterestHub() {
+    document.getElementById('pinterestHubModal').style.display = 'none';
+  }
+
+  function selectPinCat(btn, query) {
+    document.querySelectorAll('.pin-cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentPinQuery = query;
+    document.getElementById('pinMasonryGrid').innerHTML = '';
+    loadMorePins();
+  }
+
+  function searchPins() {
+    const val = document.getElementById('pinSearchInput').value.trim();
+    if (!val) return;
+    document.querySelectorAll('.pin-cat-btn').forEach(b => b.classList.remove('active'));
+    currentPinQuery = val + ' 8k ultra hd wallpaper';
+    document.getElementById('pinMasonryGrid').innerHTML = '';
+    loadMorePins();
+  }
+
+  function loadMorePins() {
+    const grid = document.getElementById('pinMasonryGrid');
+    const heights =;
+    for (let i = 0; i < 8; i++) {
+      pinSeedCounter++;
+      const h = heights[i % heights.length];
+      const prompt = encodeURIComponent(currentPinQuery + ', masterpiece, sharp focus, studio lighting');
+      const imgUrl = `https://pollinations.ai{prompt}?width=768&height=${h}&seed=${pinSeedCounter}&nologo=true`;
+      const pinSearchUrl = `https://pinterest.com{encodeURIComponent(currentPinQuery)}`;
+
+      const card = document.createElement('div');
+      card.className = 'pin-card';
+      card.innerHTML = `
+        <img src="${imgUrl}" alt="8K Wallpaper" loading="lazy">
+        <div class="pin-actions">
+          <div class="pin-btn-row">
+            <button class="pin-dl-clean" onclick="downloadPinImg('${imgUrl}', false)">⬇ Clean 8K</button>
+            <button class="pin-dl-wm" onclick="downloadPinImg('${imgUrl}', true)">✨ Badge 8K</button>
+          </div>
+          <a class="pin-ext-link" href="${pinSearchUrl}" target="_blank" rel="noopener">📌 Pinterest ऐप/वेब पर और देखें ↗</a>
+        </div>
+      `;
+      grid.appendChild(card);
+    }
+  }
+
+  async function downloadPinImg(url, addWatermark) {
+    try {
+      const res = await fetch(url);
+      const blob = await res.blob();
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        if (addWatermark) {
+          const pad = Math.round(canvas.width * 0.03);
+          const fontSize = Math.max(18, Math.round(canvas.width * 0.032));
+          ctx.font = `bold ${fontSize}px sans-serif`;
+          const text = '✨ CloudGPT Pro AI';
+          const textW = ctx.measureText(text).width;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+          ctx.fillRect(canvas.width - textW - pad * 2, canvas.height - fontSize - pad * 1.8, textW + pad * 1.5, fontSize + pad);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(text, canvas.width - textW - pad * 1.25, canvas.height - pad * 1.1);
+        }
+
+        const link = document.createElement('a');
+        link.download = `CloudGPT_Pro_8K_${Date.now()}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.95);
+        link.click();
+      };
+      img.src = URL.createObjectURL(blob);
+    } catch (e) {
+      window.open(url, '_blank');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('button, a').forEach(el => {
+      if (el.textContent && el.textContent.includes('8K वॉलपेपर')) {
+        el.onclick = function(e) {
+          e.preventDefault();
+          openPinterestHub();
+        };
+      }
+    });
+  });
+</script>
+<!-- ====== PINTEREST-STYLE LIVE 8K WALLPAPER HUB END ====== -->
+
 </body>
 </html>
