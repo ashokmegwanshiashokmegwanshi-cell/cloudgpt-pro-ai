@@ -628,7 +628,8 @@ function startVoice() {
 <!-- स्क्रीन पर नीचे दाईं ओर चमकता हुआ शॉर्टकट बटन -->
 <button onclick="document.getElementById('proWallpaperModal').style.display='block'" style="position:fixed; bottom:145px; right:16px; z-index:9998; background:linear-gradient(135deg,#6366f1,#ec4899); color:#fff; border:none; border-radius:50px; padding:10px 16px; font-weight:700; font-size:13px; box-shadow:0 4px 15px rgba(236,72,153,0.4); cursor:pointer;">🎨 8K वॉलपेपर</button>
 
-<script>
+
+  <script>
   let selectedWpStyle = 'studio';
   let selectedWpSize = 'mobile';
   let currentGeneratedUrl = '';
@@ -657,8 +658,10 @@ function startVoice() {
 
   function selectWpSize(size) {
     selectedWpSize = size;
-    document.getElementById('sizeMobile')?.classList.toggle('active-wp', size === 'mobile');
-    document.getElementById('sizeDesktop')?.classList.toggle('active-wp', size === 'desktop');
+    const m = document.getElementById('sizeMobile');
+    const d = document.getElementById('sizeDesktop');
+    if (m) m.classList.toggle('active-wp', size === 'mobile');
+    if (d) d.classList.toggle('active-wp', size === 'desktop');
   }
 
   function fillMagicIdea() {
@@ -667,7 +670,7 @@ function startVoice() {
     inp.value = magicIdeasList[Math.floor(Math.random() * magicIdeasList.length)];
   }
 
-  async function generateProWallpaper() {
+  function generateProWallpaper() {
     const inp = document.getElementById('wpPromptInput');
     const statusEl = document.getElementById('wpStatusMsg');
     const resultBox = document.getElementById('wpResultBox');
@@ -683,12 +686,14 @@ function startVoice() {
     const width = selectedWpSize === 'mobile' ? 768 : 1344;
     const height = selectedWpSize === 'mobile' ? 1344 : 768;
     const booster = secretBoosters[selectedWpStyle] || secretBoosters.studio;
-    const finalPrompt = `${userPrompt}, ${booster}`;
+    const finalPrompt = userPrompt + ", " + booster;
     const seed = Math.floor(Math.random() * 999999);
-        const hostUrl = "https://image." + "pollinations.ai";
+    const hostUrl = "https://image." + "pollinations.ai";
     const pathUrl = "/prompt/";
-    const primaryUrl = `${hostUrl}${pathUrl}${encodeURIComponent(finalPrompt)}?width=${width}&height=${height}&model=flux&nologo=true&seed=${seed}`;
-    const backupUrl = `${hostUrl}${pathUrl}${encodeURIComponent(finalPrompt)}?width=${width}&height=${height}&nologo=true&seed=${seed + 1}`;
+
+    const primaryUrl = hostUrl + pathUrl + encodeURIComponent(finalPrompt) + "?width=" + width + "&height=" + height + "&model=flux&nologo=true&seed=" + seed;
+    const backupUrl = hostUrl + pathUrl + encodeURIComponent(finalPrompt) + "?width=" + width + "&height=" + height + "&nologo=true&seed=" + (seed + 1);
+
     if (genBtn) genBtn.disabled = true;
     if (statusEl) {
       statusEl.style.display = 'block';
@@ -696,7 +701,7 @@ function startVoice() {
       statusEl.textContent = '⚡ Pinterest फोटो-एडिटिंग बैकग्राउंड तैयार हो रहा है... (5-10 सेकंड रुकें)';
     }
 
-    const showSuccess = (url) => {
+    function showSuccess(url) {
       currentGeneratedUrl = url;
       if (previewImg) previewImg.src = url;
       if (resultBox) resultBox.style.display = 'block';
@@ -705,14 +710,14 @@ function startVoice() {
         statusEl.textContent = '✅ अल्ट्रा-HD बैकग्राउंड तैयार है!';
       }
       if (genBtn) genBtn.disabled = false;
-    };
+    }
 
     const img1 = new Image();
-    img1.onload = () => showSuccess(primaryUrl);
-    img1.onerror = () => {
+    img1.onload = function() { showSuccess(primaryUrl); };
+    img1.onerror = function() {
       const img2 = new Image();
-      img2.onload = () => showSuccess(backupUrl);
-      img2.onerror = () => {
+      img2.onload = function() { showSuccess(backupUrl); };
+      img2.onerror = function() {
         if (statusEl) {
           statusEl.style.color = '#f87171';
           statusEl.textContent = '⚠️ सर्वर व्यस्त है—कृपया 5 सेकंड बाद दोबारा प्रयास करें।';
@@ -724,69 +729,77 @@ function startVoice() {
     img1.src = primaryUrl;
   }
 
-  async function buildBrandedBlob() {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    await new Promise((resolve, reject) => {
-      img.onload = resolve;
+  function buildBrandedBlob() {
+    return new Promise(function(resolve, reject) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const cropBottom = 48;
+        canvas.width = img.naturalWidth || 768;
+        canvas.height = (img.naturalHeight || 1344) - cropBottom;
+
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+
+        const badgeText = "✨ CloudGPT Pro AI";
+        const fontSize = Math.max(18, Math.round(canvas.width * 0.028));
+        ctx.font = "bold " + fontSize + "px sans-serif";
+        const textWidth = ctx.measureText(badgeText).width;
+        const boxW = textWidth + 32;
+        const boxH = fontSize + 20;
+        const x = canvas.width - boxW - 18;
+        const y = canvas.height - boxH - 18;
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+        ctx.fillRect(x, y, boxW, boxH);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badgeText, x + 16, y + boxH / 2);
+
+        canvas.toBlob(function(blob) {
+          if (blob) resolve(blob);
+          else reject(new Error("Blob failed"));
+        }, 'image/jpeg', 0.94);
+      };
       img.onerror = reject;
       img.src = currentGeneratedUrl;
     });
+  }
 
-    const canvas = document.createElement('canvas');
-    const cropBottom = 48;
-    canvas.width = img.naturalWidth || 768;
-    canvas.height = (img.naturalHeight || 1344) - cropBottom;
+  async function downloadProWallpaper() {
+    if (!currentGeneratedUrl) return;
+    const statusEl = document.getElementById('wpStatusMsg');
+    if (statusEl) {
+      statusEl.style.color = '#fbbf24';
+      statusEl.textContent = '⏳ CloudGPT Pro AI बैज लगाकर डाउनलोड हो रहा है...';
+    }
+    try {
+      const blob = await buildBrandedBlob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = "CloudGPT-Pro-AI-8K-" + Date.now() + ".jpg";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(blobUrl);
+      if (statusEl) {
+        statusEl.style.color = '#34d399';
+        statusEl.textContent = '✅ CloudGPT Pro AI वॉटरमार्क के साथ डाउनलोड हो गया!';
+      }
+    } catch (e) {
+      window.open(currentGeneratedUrl, '_blank');
+    }
+  }
 
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
-const badgeText = "✨ CloudGPT Pro AI";
-const fontSize = Math.max(18, Math.round(canvas.width * 0.028));
-ctx.font = bold ${fontSize}px sans-serif;
-const textWidth = ctx.measureText(badgeText).width;
-const boxW = textWidth + 32;
-const boxH = fontSize + 20;
-const x = canvas.width - boxW - 18;
-const y = canvas.height - boxH - 18;
-ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
-ctx.beginPath();
-ctx.roundRect(x, y, boxW, boxH, 10);
-ctx.fill();
-ctx.fillStyle = "#f8fafc";
-ctx.textBaseline = "middle";
-ctx.fillText(badgeText, x + 16, y + boxH / 2);
-return new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.94));
-}
-async function downloadProWallpaper() {
-if (!currentGeneratedUrl) return;
-const statusEl = document.getElementById('wpStatusMsg');
-if (statusEl) {
-statusEl.style.color = '#fbbf24';
-statusEl.textContent = '⏳ CloudGPT Pro AI बैज लगाकर डाउनलोड हो रहा है...';
-}
-try {
-const blob = await buildBrandedBlob();
-const blobUrl = URL.createObjectURL(blob);
-const a = document.createElement('a');
-a.href = blobUrl;
-a.download = CloudGPT-Pro-AI-8K-${Date.now()}.jpg;
-document.body.appendChild(a);
-a.click();
-document.body.removeChild(a);
-URL.revokeObjectURL(blobUrl);
-if (statusEl) {
-statusEl.style.color = '#34d399';
-statusEl.textContent = '✅ CloudGPT Pro AI वॉटरमार्क के साथ डाउनलोड हो गया!';
-}
-} catch (e) {
-window.open(currentGeneratedUrl, '_blank');
-}
-}
   async function shareProWallpaper() {
     if (!currentGeneratedUrl) return;
     const btn = document.getElementById('wpShareAllBtn');
     const origText = btn ? btn.textContent : '';
-    const shareText = "🔥 मैंने CloudGPT Pro AI से यह कमाल का 8K Pinterest बैकग्राउंड बनाया है! 👉 आप भी फ्री में बनाएं: https://vercel.app";
+    const siteLink = "https://cloudgpt-pro-ai.vercel.app/";
+    const shareText = "🔥 मैंने CloudGPT Pro AI से यह कमाल का 8K Pinterest बैकग्राउंड बनाया है! 👉 आप भी फ्री में बनाएं: " + siteLink;
     const waBase = "https://wa.me" + "/?text=";
     if (btn) btn.textContent = '⏳ शेयर मेन्यू खुल रहा है...';
 
@@ -796,7 +809,7 @@ window.open(currentGeneratedUrl, '_blank');
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ title: 'CloudGPT Pro AI', text: shareText, files: [file] });
       } else if (navigator.share) {
-        await navigator.share({ title: 'CloudGPT Pro AI', text: shareText, url: 'https://vercel.app' });
+        await navigator.share({ title: 'CloudGPT Pro AI', text: shareText, url: siteLink });
       } else {
         window.open(waBase + encodeURIComponent(shareText + " " + currentGeneratedUrl), '_blank');
       }
@@ -807,7 +820,7 @@ window.open(currentGeneratedUrl, '_blank');
     } finally {
       if (btn) btn.textContent = origText;
     }
-      }
-  </script>
+  }
+</script>
 </body>
 </html>
