@@ -872,46 +872,45 @@ function startVoice() {
   <div class="pin-masonry" id="pinMasonryGrid"></div>
   <div id="pinStatusMsg">⏳ 8K वॉलपेपर लोड हो रहे हैं...</div>
 </div>
-
-<div id="pinZoomModal" onclick="if(event.target===this)closePinZoom()">
+  <div id="pinZoomModal" onclick="if(event.target===this)closePinZoom()">
   <img id="pinZoomImg" src="" alt="Full Screen 8K">
   <div class="pin-zoom-bar">
     <button class="pin-dl-clean" style="padding:12px;font-size:14px" onclick="downloadPinImg(document.getElementById('pinZoomImg').src,false)">⬇ Save 8K</button>
     <button class="pin-dl-wm" style="padding:12px;font-size:14px" onclick="downloadPinImg(document.getElementById('pinZoomImg').src,true)">✨ Badge 8K</button>
     <button class="pin-close-btn" style="padding:12px 18px" onclick="closePinZoom()">✕</button>
   </div>
-</div>
+  </div>
 <script>
-let currentWikiQuery='neon night city lights',wikiOffset=0,isWikiLoading=false;
+let currentWikiQuery='bokeh lights blur background',wikiOffset=0,isWikiLoading=false;
 function openPinterestHub(){document.getElementById('pinterestHubModal').style.display='block';if(document.getElementById('pinMasonryGrid').innerHTML.trim()===''){wikiOffset=0;fetchWikiPins();}}
 function closePinterestHub(){document.getElementById('pinterestHubModal').style.display='none';}
 function openPinZoom(src){document.getElementById('pinZoomImg').src=src;document.getElementById('pinZoomModal').style.display='flex';}
 function closePinZoom(){document.getElementById('pinZoomModal').style.display='none';}
 function selectPinCat(btn,q){document.querySelectorAll('.pin-cat-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentWikiQuery=q;wikiOffset=0;document.getElementById('pinMasonryGrid').innerHTML='';fetchWikiPins();}
-function searchPins(){const v=document.getElementById('pinSearchInput').value.trim();if(!v)return;document.querySelectorAll('.pin-cat-btn').forEach(b=>b.classList.remove('active'));currentWikiQuery=v;wikiOffset=0;document.getElementById('pinMasonryGrid').innerHTML='';fetchWikiPins();}
-function handlePinScroll(el){if(!isWikiLoading&&el.scrollTop+el.clientHeight>=el.scrollHeight-400)fetchWikiPins();}
+function searchPins(){const v=document.getElementById('pinSearchInput').value.trim();if(!v)return;document.querySelectorAll('.pin-cat-btn').forEach(b=>b.classList.remove('active'));currentWikiQuery=v+' OR '+v+' background OR '+v+' wallpaper';wikiOffset=0;document.getElementById('pinMasonryGrid').innerHTML='';fetchWikiPins();}
+function handlePinScroll(el){if(!isWikiLoading&&el.scrollTop+el.clientHeight>=el.scrollHeight-450)fetchWikiPins();}
 async function fetchWikiPins(){
   if(isWikiLoading)return;isWikiLoading=true;
-  const st=document.getElementById('pinStatusMsg');st.textContent='⏳ और नए 8K वॉलपेपर लोड हो रहे हैं...';
+  const st=document.getElementById('pinStatusMsg');st.textContent='⏳ और नए 8K बैकग्राउंड लोड हो रहे हैं...';
   try{
-    const apiUrl=['https:/','commons.wikimedia.org','w','api.php?action=query&generator=search&gsrsearch='].join('/')+encodeURIComponent(currentWikiQuery)+'&gsrnamespace=6&gsrlimit=20&gsroffset='+wikiOffset+'&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*';
+    const apiUrl=['https:/','commons.wikimedia.org','w','api.php?action=query&generator=search&gsrsearch=filetype:bitmap+'].join('/')+encodeURIComponent(currentWikiQuery)+'&gsrnamespace=6&gsrlimit=30&gsroffset='+wikiOffset+'&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*';
     const res=await fetch(apiUrl);const data=await res.json();
     const pages=data.query&&data.query.pages?Object.values(data.query.pages):[];
-    if(!pages.length){st.textContent='✅ सभी वॉलपेपर लोड हो गए! ऊपर से दूसरी कैटेगरी चुनें।';isWikiLoading=false;return;}
-    wikiOffset+=20;const grid=document.getElementById('pinMasonryGrid');
+    if(!pages.length){st.innerHTML='✅ सभी वॉलपेपर लोड हो गए! <a href="'+['https:/','https://pinterest.com','search','pins','?q='+encodeURIComponent(document.getElementById('pinSearchInput').value||'photo editing background')].join('/')+'" target="_blank" style="color:#ff3b5c;font-weight:bold;">📌 असली Pinterest पर देखें ↗</a>';isWikiLoading=false;return;}
+    wikiOffset+=30;const grid=document.getElementById('pinMasonryGrid');
     pages.forEach(p=>{
       if(p.imageinfo&&p.imageinfo[0]){
         const t=p.imageinfo[0].thumburl||p.imageinfo[0].url,f=p.imageinfo[0].url;
-        const c=document.createElement('div');c.className='pin-card';
-        c.innerHTML=`<img src="${t}" onclick="openPinZoom('${f}')" loading="lazy"><div class="pin-overlay-btns"><button class="pin-dl-clean" onclick="downloadPinImg('${f}',false)">⬇ Save</button><button class="pin-dl-wm" onclick="downloadPinImg('${f}',true)">✨ Badge</button></div>`;
+        const c=document.createElement('div');c.className='pin-card';c.style.position='relative';
+        c.innerHTML=`<img src="${t}" onclick="openPinZoom('${f}')" loading="lazy"><button onclick="downloadPinImg('${f}',false)" style="position:absolute;top:8px;right:8px;background:#e60023;color:#fff;border:none;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer">Save</button><button onclick="downloadPinImg('${f}',true)" style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.2);padding:4px 9px;border-radius:14px;font-size:11px;cursor:pointer">✨ Badge</button>`;
         grid.appendChild(c);
       }
     });
-    st.textContent='⬇️ नीचे स्क्रॉल करें — अपने-आप और वॉलपेपर लोड होंगे';
+    st.textContent='⬇️ नीचे स्क्रॉल करें — अपने-आप और बैकग्राउंड लोड होंगे';
   }catch(e){st.textContent='⚠️ नेटवर्क धीमा है, थोड़ा और नीचे स्क्रॉल करें।';}
   isWikiLoading=false;
 }
-  async function downloadPinImg(url,wm){
+async function downloadPinImg(url,wm){
   try{
     const r=await fetch(url),b=await r.blob(),i=new Image();i.crossOrigin='anonymous';
     i.onload=function(){
@@ -924,6 +923,7 @@ async function fetchWikiPins(){
 }
 document.addEventListener('click',function(e){const b=e.target.closest('button,a');if(b&&b.textContent&&b.textContent.includes('8K वॉलपेपर')){e.preventDefault();e.stopImmediatePropagation();openPinterestHub();}},true);
 </script>
+
 <!-- ====== PINTEREST 8K STUDIO END ====== -->
   </body>
 </html>
