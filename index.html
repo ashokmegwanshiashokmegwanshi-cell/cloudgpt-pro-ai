@@ -923,6 +923,94 @@ async function downloadPinImg(url,wm){
 }
 document.addEventListener('click',function(e){const b=e.target.closest('button,a');if(b&&b.textContent&&b.textContent.includes('8K वॉलपेपर')){e.preventDefault();e.stopImmediatePropagation();openPinterestHub();}},true);
 </script>
+  <script>
+  let currentPinPrompt = "trending aesthetic 8k wallpaper background";
+  let isPinLoading = false;
+  let pinSeedCounter = 0;
+
+  const pinStyleMix = [
+    "cinematic lighting, ultra realistic, depth of field, 8k",
+    "vibrant neon glow, cyberpunk atmosphere, masterpiece, 8k",
+    "golden hour sunlight, dreamy bokeh, sharp focus, 8k",
+    "dark moody contrast, luxury studio photography, 8k",
+    "ethereal fantasy art, glowing particles, magical, 8k",
+    "minimalist modern aesthetic, clean composition, ultra HD",
+    "dramatic shadows, hyper detailed textures, photorealistic",
+    "iridescent reflections, futuristic sleek design, 8k"
+  ];
+
+  window.openPinterestHub = function() {
+    document.getElementById('pinterestHubModal').style.display = 'block';
+    const grid = document.getElementById('pinMasonryGrid');
+    if (grid) {
+      grid.innerHTML = '';
+      pinSeedCounter = 0;
+      loadInfinitePins(12);
+    }
+  };
+
+  window.selectPinCat = function(btn, queryText) {
+    document.querySelectorAll('.pin-cat-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    currentPinPrompt = queryText + " 8k wallpaper background";
+    pinSeedCounter = 0;
+    document.getElementById('pinMasonryGrid').innerHTML = '';
+    loadInfinitePins(12);
+  };
+
+  window.searchPins = function() {
+    const q = document.getElementById('pinSearchInput').value.trim();
+    if (q) {
+      document.querySelectorAll('.pin-cat-btn').forEach(b => b.classList.remove('active'));
+      currentPinPrompt = q + " 8k hd wallpaper background";
+      pinSeedCounter = 0;
+      document.getElementById('pinMasonryGrid').innerHTML = '';
+      loadInfinitePins(12);
+    }
+  };
+
+  window.loadInfinitePins = function(batch = 10) {
+    if (isPinLoading) return;
+    isPinLoading = true;
+
+    const grid = document.getElementById('pinMasonryGrid');
+    const heights =;
+
+    for (let i = 0; i < batch; i++) {
+      pinSeedCounter++;
+      const seed = Math.floor(Math.random() * 9999999) + pinSeedCounter * 97;
+      const style = pinStyleMix[(pinSeedCounter + i) % pinStyleMix.length];
+      const h = heights[pinSeedCounter % heights.length];
+
+      const fullPrompt = encodeURIComponent(`${currentPinPrompt}, ${style}, variation ${pinSeedCounter}`);
+      const imgUrl = `https://pollinations.ai{fullPrompt}?width=576&height=${h}&seed=${seed}&nologo=true`;
+
+      const card = document.createElement('div');
+      card.className = 'pin-card';
+      card.style.minHeight = '180px';
+
+      card.innerHTML = `
+        <img src="${imgUrl}" loading="lazy" alt="8K Wallpaper"
+             onerror="this.parentElement.remove()"
+             onclick="openPinZoom('${imgUrl}')">
+        <div class="pin-overlay-btns">
+          <button class="pin-dl-clean" onclick="event.stopPropagation(); downloadPinImg('${imgUrl}', false)">⬇ Save</button>
+          <button class="pin-dl-wm" onclick="event.stopPropagation(); downloadPinImg('${imgUrl}', true)">✨ Badge</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    }
+
+    setTimeout(() => { isPinLoading = false; }, 600);
+  };
+
+  window.handlePinScroll = function(el) {
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 400) {
+      loadInfinitePins(10);
+    }
+  };
+  </script>
+  
 
 <!-- ====== PINTEREST 8K STUDIO END ====== -->
   </body>
