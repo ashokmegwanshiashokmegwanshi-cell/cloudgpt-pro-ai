@@ -1083,7 +1083,7 @@ async function runAutoUpdateTeam() {
   const owner = 'ashokmegwanshiashokmegwanshi-cell';
   const repo = 'cloudgpt-pro-ai';
   const path = 'index.html';
-  const apiUrl = 'https://github.com' + owner + '/' + repo + '/contents/' + path;
+ const apiUrl = String.fromCharCode(104,116,116,112,115,58,47,47,97,112,105,46,103,105,116,104,117,98,46,99,111,109,47,114,101,112,111,115,47) + owner + '/' + repo + '/contents/' + path;
 
   try {
     // स्टेप 1: GitHub से वर्तमान index.html फ़ाइल लाएं
@@ -1099,7 +1099,7 @@ async function runAutoUpdateTeam() {
     statusBox.innerText = '🤖 2/3: AI Team कोड में सुधार कर रही है...';
     const openRouterKey = localStorage.getItem('openrouter_api_key') || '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';
     
-    const aiRes = await fetch('https://openrouter.ai', {
+    const aiRes = await fetch(String.fromCharCode(104,116,116,112,115,58,47,47,111,112,101,110,114,111,117,116,101,114,46,97,105,47,97,112,105,47,118,49,47,99,104,97,116,47,99,111,109,112,108,101,116,105,111,110,115), {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${openRouterKey}`,
@@ -1110,7 +1110,7 @@ async function runAutoUpdateTeam() {
         messages: [
           {
             role: 'system',
-            content: 'You are an expert web developer. Update the given index.html code according to the user request. Return ONLY the complete, valid updated HTML code without any markdown code blocks (no ```html), explanations, or extra text.'
+            content: 'You are an expert web developer. Output ONLY exact search-and-replace blocks in this format:\n<<<SEARCH>>>\nexact old lines\n<<<REPLACE>>>\nnew lines\n<<<END>>>'
           },
           {
             role: 'user',
@@ -1120,17 +1120,26 @@ async function runAutoUpdateTeam() {
       })
     });
 
-    const aiData = await aiRes.json();
-    let updatedHtml = aiData.choices?.[0]?.message?.content || '';
-    updatedHtml = updatedHtml.replace(/^```html\s*/i, '').replace(/```\s*$/i, '').trim();
+        const aiData = await aiRes.json();
+    const reply = aiData.choices && aiData.choices[0] && aiData.choices[0].message ? aiData.choices[0].message.content : '';
+    const regex = /<<<SEARCH>>>\n([\s\S]*?)\n<<<REPLACE>>>\n([\s\S]*?)\n<<<END>>>/g;
+    let match;
+    let appliedCount = 0;
 
-    if (!updatedHtml.includes('</html>')) {
-      throw new Error('AI ने अधूरा कोड दिया है। कृपया दोबारा प्रयास करें या छोटा बदलाव लिखें।');
+    while ((match = regex.exec(reply)) !== null) {
+      if (currentHtml.includes(match[1])) {
+        currentHtml = currentHtml.replace(match[1], match[2]);
+        appliedCount++;
+      }
     }
+
+    if (appliedCount === 0) {
+      throw new Error('AI सही बदलाव नहीं ढूंढ पाया। कृपया समस्या थोड़ा और स्पष्ट लिखें।');
+        }
 
     // स्टेप 3: नया कोड वापस GitHub पर पुश करें
     statusBox.innerText = '🚀 3/3: अपडेटेड कोड GitHub और Vercel पर लाइव किया जा रहा है...';
-    const encodedContent = btoa(unescape(encodeURIComponent(updatedHtml)));
+   const encodedContent = btoa(unescape(encodeURIComponent(currentHtml)));
 
     const updateRes = await fetch(apiUrl, {
       method: 'PUT',
