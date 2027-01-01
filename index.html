@@ -120,15 +120,15 @@
       <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden onchange="handleAttachmentSelection(this)" />
       <input id="photosInput" type="file" accept="image/*" hidden onchange="handleAttachmentSelection(this)" />
       <input id="filesInput" type="file" accept=".pdf,.txt,.md,.csv,.json,.html,.xml,.log,text/*,application/pdf" hidden onchange="handleAttachmentSelection(this)" />
-      <textarea
-        <div id="aiTeamBar" style="display:flex; gap:6px; overflow-x:auto; padding:6px 4px; margin-bottom:4px;">
+      <div id="aiTeamBar" style="display:flex; gap:6px; overflow-x:auto; padding:6px 4px; margin-bottom:4px;">
   <button type="button" onclick="setAiRole('general', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #3b82f6; background:#1d4ed8; color:#fff; font-size:12px;">🤖 जनरल AI</button>
   <button type="button" onclick="setAiRole('script', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #374151; background:#1f2937; color:#d1d5db; font-size:12px;">🎬 Reels/YT स्क्रिप्ट</button>
   <button type="button" onclick="setAiRole('coding', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #374151; background:#1f2937; color:#d1d5db; font-size:12px;">💻 कोडिंग गुरु</button>
   <button type="button" onclick="setAiRole('business', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #374151; background:#1f2937; color:#d1d5db; font-size:12px;">📈 बिज़नेस सलाह</button>
   <button type="button" onclick="setAiRole('study', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #374151; background:#1f2937; color:#d1d5db; font-size:12px;">📚 पढ़ाई/नोट्स</button>
-      </div>
-        id="userInput" rows="1" placeholder="कुछ भी पूछें या 'फोटो बनाओ' लिखें..." oninput="autoGrow(this)"></textarea>
+</div>
+<textarea id="userInput" rows="1" placeholder="कुछ भी पूछें या 'फोटो बनाओ' लिखें..." oninput="autoGrow(this)"></textarea>
+      
       <div class="pill-controls">
         <div class="left-tools">
           <button class="plus-btn" onclick="togglePlus()">+</button>
@@ -402,7 +402,27 @@ function runProTool() {
   const p = `टॉपिक: "${topic}", भाषा: ${lang}, अंदाज: ${tone} — के लिए एक वायरल YouTube/Reels स्क्रिप्ट लिखें।`;
   sendMessage(p, `🚀 Viral Reel पैकेज: ${topic}`);
 }
-
+let currentAiRole = "general";
+const AI_ROLE_PROMPTS = {
+  general: "",
+  script: "तुम एक वायरल YouTube और Instagram Reels स्क्रिप्ट राइटर हो। हुक (Hook), मुख्य कहानी और Call-to-Action के साथ दमदार स्क्रिप्ट हिंदी में लिखो।\n\nसवाल: ",
+  coding: "तुम एक सीनियर सॉफ्टवेयर इंजीनियर और कोडिंग गुरु हो। साफ कोड और सरल हिंदी में स्टेप-बाय-स्टेप समाधान दो।\n\nसवाल: ",
+  business: "तुम एक अनुभवी बिज़नेस और मार्केटिंग सलाहकार हो। कम लागत में कमाई बढ़ाने के प्रैक्टिकल आइडिया हिंदी में दो।\n\nसवाल: ",
+  study: "तुम एक बेहतरीन शिक्षक हो। कठिन विषय को सरल उदाहरणों और बुलेट पॉइंट्स में समझाओ।\n\nसवाल: "
+};
+function setAiRole(role, btn) {
+  currentAiRole = role;
+  document.querySelectorAll("#aiTeamBar button").forEach(b => {
+    b.style.background = "#1f2937";
+    b.style.borderColor = "#374151";
+    b.style.color = "#d1d5db";
+  });
+  if (btn) {
+    btn.style.background = "#1d4ed8";
+    btn.style.borderColor = "#3b82f6";
+    btn.style.color = "#fff";
+  }
+    }
 async function sendMessage(overridePrompt = null, displayLabel = null) {
   const inp = document.getElementById("userInput");
   const rawText = overridePrompt || (inp ? inp.value.trim() : "");
@@ -444,7 +464,7 @@ async function sendMessage(overridePrompt = null, displayLabel = null) {
   const textNode = aiBubble.querySelector(".ai-body");
 
   const selectedModel = document.getElementById("modelSelect")?.value || "openrouter/free";
-  let messageContent = userPrompt;
+  let messageContent = (AI_ROLE_PROMPTS[currentAiRole] || "") + userPrompt;
   if (attachment?.kind === "image") {
     messageContent = [
       { type: "text", text: userPrompt },
