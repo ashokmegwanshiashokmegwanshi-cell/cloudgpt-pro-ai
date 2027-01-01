@@ -1107,10 +1107,10 @@ async function runAutoUpdateTeam() {
       },
       body: JSON.stringify({
         model: 'openrouter/free',
-        messages: [
+                messages: [
           {
             role: 'system',
-            content: 'You are an expert web developer. Output ONLY exact search-and-replace blocks in this format:\n<<<SEARCH>>>\nexact old lines\n<<<REPLACE>>>\nnew lines\n<<<END>>>'
+            content: 'You are an expert web developer. Output ONLY exact search-and-replace blocks:\n<<<SEARCH>>>\nexact old lines from index.html\n<<<REPLACE>>>\nnew updated lines\n<<<END>>>\nNo markdown backticks, no explanations. For CSS fixes, match </head> and add <style> before it.'
           },
           {
             role: 'user',
@@ -1120,22 +1120,27 @@ async function runAutoUpdateTeam() {
       })
     });
 
-        const aiData = await aiRes.json();
-    const reply = aiData.choices && aiData.choices[0] && aiData.choices[0].message ? aiData.choices[0].message.content : '';
-    const regex = /<<<SEARCH>>>\n([\s\S]*?)\n<<<REPLACE>>>\n([\s\S]*?)\n<<<END>>>/g;
+    const aiData = await aiRes.json();
+    if (aiData.error) throw new Error(aiData.error.message || 'OpenRouter AI एरर');
+    let reply = (aiData.choices && aiData.choices[0] && aiData.choices[0].message) ? aiData.choices[0].message.content : '';
+    reply = reply.replace(/```[a-z]*\(\r\)?\n?/gi, '').replace(/```/g, '').trim();
+
+    const regex = /<<<SEARCH>>>\r?\n([\s\S]*?)\r?\n<<<REPLACE>>>\r?\n([\s\S]*?)\r?\n<<<END>>>/g;
     let match;
     let appliedCount = 0;
 
     while ((match = regex.exec(reply)) !== null) {
-      if (currentHtml.includes(match[1])) {
-        currentHtml = currentHtml.replace(match[1], match[2]);
+      const searchBlock = match[1].trim();
+      const replaceBlock = match[2];
+      if (currentHtml.includes(searchBlock)) {
+        currentHtml = currentHtml.replace(searchBlock, replaceBlock);
         appliedCount++;
       }
     }
 
     if (appliedCount === 0) {
-      throw new Error('AI सही बदलाव नहीं ढूंढ पाया। कृपया समस्या थोड़ा और स्पष्ट लिखें।');
-        }
+      throw new Error('AI पैच मैच नहीं हुआ। कृपया थोड़ा और स्पष्ट लिखें या दोबारा दबाएं।');
+    }
 
     // स्टेप 3: नया कोड वापस GitHub पर पुश करें
     statusBox.innerText = '🚀 3/3: अपडेटेड कोड GitHub और Vercel पर लाइव किया जा रहा है...';
