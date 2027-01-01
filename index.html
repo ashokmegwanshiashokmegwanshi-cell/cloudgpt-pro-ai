@@ -92,7 +92,7 @@
 
   <div id="chatArea">
     <div id="welcomeBox">
-      <div class="logo-burst">✳</div>
+      <div class="logo-burst" onclick="secretAdminTap()" style="cursor:pointer;">✳</div>
       <h1>CloudGPT Pro AI</h1>
       <p>Free Unlimited AI Chat • Viral Reels • HD Images</p>
       <div class="quick-grid">
@@ -120,7 +120,7 @@
       <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden onchange="handleAttachmentSelection(this)" />
       <input id="photosInput" type="file" accept="image/*" hidden onchange="handleAttachmentSelection(this)" />
       <input id="filesInput" type="file" accept=".pdf,.txt,.md,.csv,.json,.html,.xml,.log,text/*,application/pdf" hidden onchange="handleAttachmentSelection(this)" />
-      <div id="aiTeamBar" style="display:flex; gap:6px; overflow-x:auto; padding:6px 4px; margin-bottom:4px;">
+      <div id="aiTeamBar" style="display:none; gap:6px; overflow-x:auto; padding:6px 4px; margin-bottom:4px;">
   <button type="button" onclick="setAiRole('general', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #3b82f6; background:#1d4ed8; color:#fff; font-size:12px;">🤖 जनरल AI</button>
   <button type="button" onclick="setAiRole('script', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #374151; background:#1f2937; color:#d1d5db; font-size:12px;">🎬 Reels/YT स्क्रिप्ट</button>
   <button type="button" onclick="setAiRole('coding', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #374151; background:#1f2937; color:#d1d5db; font-size:12px;">💻 कोडिंग गुरु</button>
@@ -169,7 +169,8 @@
   <div id="keyModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('keyModal')">×</button><h3 style="color:#38bdf8;">🔑 OpenRouter API Key</h3><input type="password" id="apiKeyInput" class="m-input" placeholder="sk-or-v1-..." /><button class="m-primary" onclick="saveApiKey()">सेव करें</button></div></div> 
   <button id="google-login-btn">Login with Google</button>
    <script>
-const DEFAULT_KEY = "";
+let savedAdminKey = localStorage.getItem("cloudgpt_key") || "";
+const DEFAULT_KEY = savedAdminKey;
 const APP_URL = "https://cloudgpt-pro-ai.vercel.app/";
 const ADSTERRA_SMARTLINK = "https://asiafilm.org/4/746d9823079615e14cf5df0edd6fb1c4";
 const MAX_ATTACHMENT_SIZE = 3 * 1024 * 1024;
@@ -410,6 +411,24 @@ const AI_ROLE_PROMPTS = {
   business: "तुम एक अनुभवी बिज़नेस और मार्केटिंग सलाहकार हो। कम लागत में कमाई बढ़ाने के प्रैक्टिकल आइडिया हिंदी में दो।\n\nसवाल: ",
   study: "तुम एक बेहतरीन शिक्षक हो। कठिन विषय को सरल उदाहरणों और बुलेट पॉइंट्स में समझाओ।\n\nसवाल: "
 };
+let adminTapCount = 0;
+let adminTapTimer = null;
+function secretAdminTap() {
+  adminTapCount++;
+  clearTimeout(adminTapTimer);
+  adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2000);
+  if (adminTapCount >= 5) {
+    adminTapCount = 0;
+    const bar = document.getElementById("aiTeamBar");
+    if (bar) {
+      bar.style.display = (bar.style.display === "none") ? "flex" : "none";
+      alert(bar.style.display === "flex" ? "🔓 एडमिन मोड चालू: आपकी पर्सनल AI टीम खुल गई है!" : "🔒 एडमिन मोड बंद हो गया है।");
+    }
+    if (!localStorage.getItem("cloudgpt_key")) {
+      openModal("keyModal");
+    }
+  }
+}
 function setAiRole(role, btn) {
   currentAiRole = role;
   document.querySelectorAll("#aiTeamBar button").forEach(b => {
