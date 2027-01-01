@@ -1037,6 +1037,8 @@ document.addEventListener('click',function(e){const b=e.target.closest('button,a
   // पुराना सेव किया हुआ GitHub Token लोड करें
   const savedToken = localStorage.getItem('cloudgpt_gh_token');
   if (savedToken && document.getElementById('ghAdminToken')) {
+    <label style="display:block; font-size:12px; color:#a1a1aa; margin-bottom:4px;">🤖 OpenRouter API Key (sk-or-v1-...):</label>
+<input type="password" id="orAdminKey" placeholder="sk-or-v1-xxxxxxxxxxxxxxxxxxxx" style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; border:1px solid #3f3f46; background:#09090b; color:#fff; margin-bottom:12px; font-size:14px;">
     document.getElementById('ghAdminToken').value = savedToken;
   }
 
@@ -1097,7 +1099,8 @@ async function runAutoUpdateTeam() {
 
     // स्टेप 2: OpenRouter AI से कोड अपडेट करवाएं
     statusBox.innerText = '🤖 2/3: AI Team कोड में सुधार कर रही है...';
-   const openRouterKey = localStorage.getItem('openrouter_api_key') || '';
+   const openRouterKey =const openRouterKey = document.getElementById('orAdminKey').value.trim() || localStorage.getItem('admin_or_key') || '';
+if (openRouterKey) localStorage.setItem('admin_or_key', openRouterKey);
     
     const aiRes = await fetch(String.fromCharCode(104,116,116,112,115,58,47,47,111,112,101,110,114,111,117,116,101,114,46,97,105,47,97,112,105,47,118,49,47,99,104,97,116,47,99,111,109,112,108,101,116,105,111,110,115), {
       method: 'POST',
