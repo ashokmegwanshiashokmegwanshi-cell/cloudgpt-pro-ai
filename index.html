@@ -120,7 +120,15 @@
       <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden onchange="handleAttachmentSelection(this)" />
       <input id="photosInput" type="file" accept="image/*" hidden onchange="handleAttachmentSelection(this)" />
       <input id="filesInput" type="file" accept=".pdf,.txt,.md,.csv,.json,.html,.xml,.log,text/*,application/pdf" hidden onchange="handleAttachmentSelection(this)" />
-      <textarea id="userInput" rows="1" placeholder="कुछ भी पूछें या 'फोटो बनाओ' लिखें..." oninput="autoGrow(this)"></textarea>
+      <textarea
+        <div id="aiTeamBar" style="display:flex; gap:6px; overflow-x:auto; padding:6px 4px; margin-bottom:4px;">
+  <button type="button" onclick="setAiRole('general', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #3b82f6; background:#1d4ed8; color:#fff; font-size:12px;">🤖 जनरल AI</button>
+  <button type="button" onclick="setAiRole('script', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #374151; background:#1f2937; color:#d1d5db; font-size:12px;">🎬 Reels/YT स्क्रिप्ट</button>
+  <button type="button" onclick="setAiRole('coding', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #374151; background:#1f2937; color:#d1d5db; font-size:12px;">💻 कोडिंग गुरु</button>
+  <button type="button" onclick="setAiRole('business', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #374151; background:#1f2937; color:#d1d5db; font-size:12px;">📈 बिज़नेस सलाह</button>
+  <button type="button" onclick="setAiRole('study', this)" style="white-space:nowrap; padding:5px 10px; border-radius:14px; border:1px solid #374151; background:#1f2937; color:#d1d5db; font-size:12px;">📚 पढ़ाई/नोट्स</button>
+      </div>
+        id="userInput" rows="1" placeholder="कुछ भी पूछें या 'फोटो बनाओ' लिखें..." oninput="autoGrow(this)"></textarea>
       <div class="pill-controls">
         <div class="left-tools">
           <button class="plus-btn" onclick="togglePlus()">+</button>
