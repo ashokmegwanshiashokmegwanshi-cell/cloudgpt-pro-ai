@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta name="google-site-verification" content="ykHJiUqgFpfo06SwMXlVKOZw54dY3-wFlsnZNd5sjdg" />
+  <meta charset="UTF-8" />
+  <meta name="msvalidate.01" content="3E434AA3849E852A6579742329C0F953" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CloudGPT Pro AI - All-in-One Creator Studio</title><link rel="manifest"
+                                                              href="/manifest.json">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+    header { background: #0f172a; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; z-index: 20; }
+    .menu-circle { width: 38px; height: 38px; border-radius: 50%; background: #1e293b; border: 1px solid #334155; color: #f8fafc; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .brand-title { font-size: 1.02rem; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 6px; }
+    .brand-title span { color: #38bdf8; }
+    .plan-pill { font-size: 0.65rem; padding: 2px 7px; border-radius: 10px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+    .plan-pill.vip { background: #f59e0b; color: #0f172a; font-weight: 800; border: none; }
+    .vip-top-btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; border: none; padding: 7px 12px; border-radius: 20px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
+    .ad-strip { background: #131c2e; text-align: center; min-height: 50px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #1e293b; font-size: 0.72rem; color: #64748b; }
+    #chatArea { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; }
+    #welcomeBox { margin: auto; text-align: center; max-width: 420px; padding: 10px; }
+    .logo-burst { font-size: 2.6rem; color: #f97316; margin-bottom: 8px; }
+    #welcomeBox h1 { font-size: 1.45rem; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
+    #welcomeBox p { font-size: 0.84rem; color: #94a3b8; margin-bottom: 18px; }
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+    .q-card { background: #1e293b; border: 1px solid #334155; padding: 12px; border-radius: 14px; cursor: pointer; }
+    .q-card h4 { font-size: 0.84rem; color: #f8fafc; margin-bottom: 3px; }
+    .q-card span { font-size: 0.72rem; color: #94a3b8; display: block; }
+    .msg { max-width: 90%; padding: 12px 15px; border-radius: 18px; line-height: 1.55; font-size: 0.93rem; white-space: pre-wrap; word-wrap: break-word; }
+    .user-msg { align-self: flex-end; background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
+    .ai-msg { align-self: flex-start; background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-bottom-left-radius: 4px; }
+    .ai-header { font-size: 0.72rem; color: #38bdf8; font-weight: 700; margin-bottom: 5px; }
+    .chat-img { width: 100%; max-width: 320px; border-radius: 12px; margin-top: 8px; border: 1px solid #475569; display: block; }
+    .share-bar { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .s-btn { border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+    .s-copy { background: #334155; color: #f8fafc; }
+    .s-wa { background: #16a34a; color: #fff; }
+    .s-social { background: #e1306c; color: #fff; }
+    .dock-wrap { padding: 8px 12px 42px 12px; background: #0f172a; }
+    .input-card { background: #1e293b; border: 1px solid #334155; border-radius: 22px; padding: 10px 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.35); }
+    .input-card textarea { width: 100%; background: transparent; border: none; color: #fff; font-size: 0.96rem; resize: none; outline: none; max-height: 110px; line-height: 1.4; }
+    .pill-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .left-tools, .right-tools { display: flex; align-items: center; gap: 8px; }
+    .plus-btn { width: 34px; height: 34px; border-radius: 50%; background: #0f172a; border: 1px solid #475569; color: #f8fafc; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .model-chip { background: #0f172a; border: 1px solid #334155; color: #cbd5e1; padding: 6px 11px; border-radius: 16px; font-size: 0.76rem; font-weight: 600; cursor: pointer; max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .icon-circle { width: 34px; height: 34px; border-radius: 50%; background: transparent; border: none; color: #cbd5e1; font-size: 1.15rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .send-arrow { width: 36px; height: 36px; border-radius: 50%; background: #f8fafc; color: #0f172a; border: none; font-size: 1.15rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .send-arrow:disabled { opacity: 0.4; }
+    .plus-menu { display: none; position: fixed; bottom: 135px; left: 14px; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 8px; width: min(270px, calc(100vw - 28px)); z-index: 50; box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
+    .pm-item { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: transparent; color: #f8fafc; font-size: 0.9rem; text-align: left; cursor: pointer; }
+    .pm-item:hover { background: #334155; }
+    .attachment-preview { display: none; align-items: center; gap: 10px; margin: 0 0 10px; padding: 8px; border: 1px solid #475569; border-radius: 12px; background: #0f172a; }
+    .attachment-preview img { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; }
+    .attachment-info { flex: 1; min-width: 0; color: #cbd5e1; font-size: 0.8rem; overflow-wrap: anywhere; }
+    .attachment-remove { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #334155; color: #f8fafc; font-size: 1.15rem; cursor: pointer; }
+    .drawer-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 90; }
+    .drawer { position: fixed; top: 0; left: -285px; width: 275px; height: 100%; background: #1e293b; border-right: 1px solid #334155; padding: 18px; z-index: 100; transition: 0.25s; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+    .drawer.open { left: 0; }
+    .d-btn { width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; color: #f8fafc; font-size: 0.86rem; font-weight: 600; cursor: pointer; display: block; text-decoration: none; }
+    .hist-list { flex: 1; overflow-y: auto; font-size: 0.8rem; color: #94a3b8; }
+    .hist-item { padding: 8px; border-bottom: 1px solid #334155; cursor: pointer; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); justify-content: center; align-items: center; z-index: 120; padding: 16px; }
+    .modal-box { background: #1e293b; border: 1px solid #475569; border-radius: 18px; padding: 20px; width: 100%; max-width: 390px; position: relative; max-height: 90dvh; overflow-y: auto; }
+    .close-x { position: absolute; top: 12px; right: 14px; background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer; }
+    .m-input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.9rem; margin: 10px 0; }
+    .m-primary { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #2563eb; color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+    .pay-btn { display: block; text-align: center; background: #10b981; color: #0f172a; padding: 12px; border-radius: 10px; font-weight: 800; text-decoration: none; margin: 10px 0; }
+    .ad-unlock-btn { width: 100%; padding: 10px; border-radius: 10px; background: #334155; color: #38bdf8; border: 1px dashed #38bdf8; font-weight: 700; font-size: 0.82rem; cursor: pointer; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <button class="menu-circle" onclick="toggleDrawer(true)">=</button>
+    <div class="brand-title">CloudGPT <span>Pro AI</span> <span id="planPill" class="plan-pill">FREE</span></div>
+    <button class="vip-top-btn" onclick="openModal('vipModal')">⚡ VIP ₹99</button>
+  </header>
+
+    <div id="adSlot" class="ad-strip">
+    <script>
+      atOptions = {
+        'key' : '863a1ad7c24192c104aeec35fb5277de',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/863a1ad7c24192c104aeec35fb5277de"></script>
+    </div>
+  
+
+  <div id="chatArea">
+    <div id="welcomeBox">
+      <div class="logo-burst">✳</div>
+      <h1>CloudGPT Pro AI</h1>
+      <p>Free Unlimited AI Chat • Viral Reels • HD Images</p>
+      <div class="quick-grid">
+        <div class="q-card" onclick="runProTool()"><h4>🚀 Viral Reel पैकेज</h4><span>Hook + स्क्रिप्ट + Hashtags</span></div>
+        <div class="q-card" onclick="openModal('imgModal')"><h4>🎨 HD AI पिक्चर</h4><span>Thumbnail, Reel & 3D फोटो</span></div>
+        <div class="q-card" onclick="openModal('vidModal')"><h4>🎬 AI Video Hub</h4><span>Google Flow, Kling & Vids</span></div>
+        <div class="q-card" onclick="fillPrompt('YouTube वीडियो के लिए एक दमदार स्क्रिप्ट लिखो: ')"><h4>▶ YouTube स्क्रिप्ट</h4><span>Full वीडियो & SEO टाइटल</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock-wrap">
+    <div id="plusMenu" class="plus-menu">
+      <button class="pm-item" type="button" onclick="openAttachmentPicker('cameraInput')">📷 Camera</button>
+      <button class="pm-item" type="button" onclick="openAttachmentPicker('photosInput')">🖼️ Photos</button>
+      <button class="pm-item" type="button" onclick="openAttachmentPicker('filesInput')">📎 Files</button>
+    </div>
+    <div class="input-card">
+      <div id="attachmentPreview" class="attachment-preview">
+        <img id="attachmentThumbnail" alt="Selected image preview" style="display:none;" />
+        <span id="attachmentIcon" aria-hidden="true">📄</span>
+        <span id="attachmentName" class="attachment-info"></span>
+        <button class="attachment-remove" type="button" aria-label="Remove attachment" onclick="removeAttachment()">×</button>
+      </div>
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden onchange="handleAttachmentSelection(this)" />
+      <input id="photosInput" type="file" accept="image/*" hidden onchange="handleAttachmentSelection(this)" />
+      <input id="filesInput" type="file" accept=".pdf,.txt,.md,.csv,.json,.html,.xml,.log,text/*,application/pdf" hidden onchange="handleAttachmentSelection(this)" />
+      <textarea id="userInput" rows="1" placeholder="कुछ भी पूछें या 'फोटो बनाओ' लिखें..." oninput="autoGrow(this)"></textarea>
+      <div class="pill-controls">
+        <div class="left-tools">
+          <button class="plus-btn" onclick="togglePlus()">+</button>
+          <button id="modelChipBtn" class="model-chip" onclick="openModal('modelModal')">⚡ OpenRouter Free ▾</button>
+        </div>
+        <div class="right-tools">
+          <button class="icon-circle" onclick="startVoice()">🎤</button>
+                        <button type="button" id="sendBtn" onclick="sendMessage()" style="width:40px; height:40px; border-radius:50%; background:#1a73e8; color:#fff; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">
+          <svg style="pointer-events:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5"></line>
+            <polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="drawerBg" class="drawer-bg" onclick="toggleDrawer(false)"></div>
+  <div id="sideDrawer" class="drawer">
+    <button class="d-btn" onclick="location.reload()">＋ नई चैट (New Chat)</button>
+    <button class="d-btn" onclick="toggleDrawer(false); openModal('imgModal')">🎨 AI पिक्चर स्टूडियो</button>
+    <button class="d-btn" onclick="toggleDrawer(false); openModal('vidModal')">🎬 AI Video Hub</button>
+    <button class="d-btn" onclick="toggleDrawer(false); openModal('keyModal')">🔑 अपनी API Key जोड़ें</button>
+    <button class="d-btn" style="color:#f59e0b;" onclick="toggleDrawer(false); openModal('vipModal')">⚡ VIP ₹99 पास अनलॉक</button>
+    <div style="font-size:0.75rem; color:#94a3b8; margin-top:6px;">पिछली चैट्स (History):</div>
+    <div id="histList" class="hist-list"></div>
+  </div>
+
+  <div id="modelModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('modelModal')">×</button><h3 style="color:#38bdf8;">🤖 AI मॉडल चुनें</h3><select id="modelSelect" class="m-input" onchange="updateModelLabel()"><option value="openrouter/free" selected>⚡ Fast Free AI (OpenRouter)</option><option value="google/gemma-4-26b-a4b-it:free">✨ Google Gemma (Free)</option><option value="liquid/lfm-3-1.7b:free">🚀 Liquid LFM (Ultra Fast)</option><option value="anthropic/claude-sonnet-4.6">🤖 Claude Sonnet 4.6</option><option value="openai/gpt-4o">⚡ ChatGPT (GPT-4o)</option><option value="google/gemini-2.5-pro">✨ Google Gemini Pro</option></select><button class="m-primary" onclick="closeModal('modelModal')">ठीक है</button></div></div>
+
+  <div id="imgModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('imgModal')">×</button><h3 style="color:#38bdf8;">🎨 HD AI पिक्चर स्टूडियो</h3><input type="text" id="imgPromptInput" class="m-input" placeholder="उदाहरण: Royal lion in neon city, 4k..." /><select id="imgStyleSelect" class="m-input"><option value="1280x720|realistic 4k photography">🎬 YouTube Thumbnail (16:9)</option><option value="720x1280|vertical 9:16 cinematic">📱 Instagram Reel (9:16)</option><option value="1024x1024|3d pixar animation style">🎨 3D Animation Style</option><option value="1024x1024|modern logo vector design">✨ Logo & Poster</option></select><button class="m-primary" onclick="generateModalImage()">✨ पिक्चर बनाएं (100% Free)</button><div id="modalImgResult" style="margin-top:12px; text-align:center; display:none;"><img id="modalGeneratedImg" style="width:100%; border-radius:10px;" /><a id="modalImgDl" class="pay-btn" style="margin-top:8px;" download="cloudgpt.jpg" target="_blank">⬇ HD पिक्चर डाउनलोड करें</a></div></div></div>
+
+  <div id="vidModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('vidModal')">×</button><h3 style="color:#38bdf8; margin-bottom:8px;">🎬 AI Video Studio Hub</h3><a class="d-btn" style="margin-bottom:8px;" href="https://labs.google" target="_blank">✨ Google Flow →</a><a class="d-btn" style="margin-bottom:8px;" href="https://google.com" target="_blank">🎥 Google Vids →</a><a class="d-btn" style="margin-bottom:8px;" href="https://klingai.com" target="_blank">🚀 Kling AI →</a><a class="d-btn" href="https://hailuoai.video" target="_blank">⚡ Hailuo AI →</a></div></div>
+
+  <div id="vipModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('vipModal')">×</button><h3 style="color:#f59e0b;">⚡ CloudGPT Pro — VIP पास</h3><p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">सामान्य चैट हमेशा फ़्री है! अनलिमिटेड Pro स्क्रिप्ट्स व Ad-Free अनुभव के लिए VIP लें:</p><a class="pay-btn" href="https://rzp.io/rzp/MjR3I1B" target="_blank">1. ₹99 पेमेंट करें (UPI / Card)</a><button class="ad-unlock-btn" onclick="unlockBonusScript()">🎬 या छोटा विज्ञापन देखें (+1 Pro स्क्रिप्ट फ़्री)</button><input type="text" id="vipCodeInput" class="m-input" placeholder="VIP कोड डालें..." /><button class="m-primary" onclick="activateVIP()">VIP अनलॉक करें</button></div></div>
+
+  <div id="keyModal" class="modal"><div class="modal-box"><button class="close-x" onclick="closeModal('keyModal')">×</button><h3 style="color:#38bdf8;">🔑 OpenRouter API Key</h3><input type="password" id="apiKeyInput" class="m-input" placeholder="sk-or-v1-..." /><button class="m-primary" onclick="saveApiKey()">सेव करें</button></div></div> 
+  <button id="google-login-btn">Login with Google</button>
+   <script>
+const DEFAULT_KEY = "";
+const APP_URL = "https://cloudgpt-pro-ai.vercel.app/";
+const ADSTERRA_SMARTLINK = "https://asiafilm.org/4/746d9823079615e14cf5df0edd6fb1c4";
+const MAX_ATTACHMENT_SIZE = 3 * 1024 * 1024;
+let selectedAttachment = null;
+let isVIP = localStorage.getItem("cloudgpt_vip") === "true";
+let proCredits = parseInt(localStorage.getItem("cloudgpt_pro_credits") || "3");
+    const s1 = document.createElement("script");
+  s1.src = "https://www." + "gstatic.com" + "firebasejs/10.12.2/firebase-app-compat.js";
+  document.head.appendChild(s1);
+
+  const s2 = document.createElement("script");
+  s2.src = "https://www." + "gstatic.com" + "firebasejs/10.12.2/firebase-auth-compat.js";
+  s2.onload = () => {
+      const firebaseConfig = {
+    apiKey: "AIzaSyARs9tZQlONcbi8YC0BwKUxuxpUOTF7aDs",
+    authDomain: "cloudgpt-b2cc7.firebaseapp.com",
+    projectId: "cloudgpt-b2cc7",
+    appId: "1:812393349918:web:b1f9ad5622746758f67f0f"
+  };
+
+    firebase.initializeApp(firebaseConfig);
+    const provider = new firebase.auth.GoogleAuthProvider();
+
+    document.getElementById("google-login-btn").addEventListener("click", () => {
+      firebase.auth().signInWithPopup(provider)
+        .then((result) => {
+          alert("लॉगिन सफल! स्वागत है " + result.user.displayName);
+        })
+        .catch((error) => {
+          alert("त्रुटि: " + error.message);
+        });
+    });
+  };
+  document.head.appendChild(s2);
+window.onload = () => {
+  if (isVIP) {
+    const pill = document.getElementById("planPill");
+    if (pill) {
+      pill.textContent = "VIP PRO";
+      pill.classList.add("vip");
+    }
+  }
+  renderHistory();
+};
+
+function autoGrow(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 110) + "px";
+}
+
+function toggleDrawer(open) {
+  const drawer = document.getElementById("sideDrawer");
+  const bg = document.getElementById("drawerBg");
+  if (drawer) drawer.classList.toggle("open", open);
+  if (bg) bg.style.display = open ? "block" : "none";
+}
+
+function togglePlus() {
+  const m = document.getElementById("plusMenu");
+  if (m) m.style.display = m.style.display === "block" ? "none" : "block";
+}
+
+function closePlus() {
+  const m = document.getElementById("plusMenu");
+  if (m) m.style.display = "none";
+}
+
+function openAttachmentPicker(inputId) {
+  closePlus();
+  document.getElementById(inputId)?.click();
+}
+
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error("Unable to read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function prepareImage(file) {
+  const image = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Unable to process image")), "image/jpeg", 0.82);
+  });
+  if (blob.size > MAX_ATTACHMENT_SIZE) throw new Error("Image is too large after compression");
+  return {
+    content: await readFileAsDataURL(blob),
+    previewUrl: URL.createObjectURL(blob)
+  };
+}
+
+async function handleAttachmentSelection(input) {
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  const extension = file.name.split(".").pop().toLowerCase();
+  const isImage = ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type);
+  const isPdf = file.type === "application/pdf" || extension === "pdf";
+  const isText = file.type.startsWith("text/") ||
+    ["csv", "html", "json", "log", "md", "xml"].includes(extension) ||
+    file.type === "application/json";
+  if (!isImage && !isPdf && !isText) {
+    alert("केवल इमेज, PDF या टेक्स्ट फ़ाइलें (TXT, MD, CSV, JSON, HTML, XML, LOG) समर्थित हैं।");
+    return;
+  }
+  if (file.size > (isImage ? 15 : 3) * 1024 * 1024) {
+    alert(isImage ? "कृपया 15 MB से छोटी इमेज चुनें।" : "कृपया 3 MB से छोटी फ़ाइल चुनें।");
+    return;
+  }
+
+  try {
+    const preparedImage = isImage ? await prepareImage(file) : null;
+    const content = isText ? await file.text() : preparedImage?.content || await readFileAsDataURL(file);
+    if (selectedAttachment?.previewUrl) URL.revokeObjectURL(selectedAttachment.previewUrl);
+    selectedAttachment = {
+      name: file.name,
+      kind: isImage ? "image" : isPdf ? "pdf" : "text",
+      content,
+      previewUrl: preparedImage?.previewUrl || ""
+    };
+    const preview = document.getElementById("attachmentPreview");
+    const thumbnail = document.getElementById("attachmentThumbnail");
+    const icon = document.getElementById("attachmentIcon");
+    const name = document.getElementById("attachmentName");
+    if (preview && thumbnail && icon && name) {
+      preview.style.display = "flex";
+      name.textContent = file.name;
+      if (isImage) {
+        thumbnail.src = selectedAttachment.previewUrl;
+        thumbnail.style.display = "block";
+        icon.style.display = "none";
+      } else {
+        thumbnail.removeAttribute("src");
+        thumbnail.style.display = "none";
+        icon.style.display = "inline";
+        icon.textContent = isPdf ? "📕" : "📄";
+      }
+    }
+  } catch (error) {
+    removeAttachment();
+    alert("फ़ाइल पढ़ी नहीं जा सकी। कृपया दूसरी फ़ाइल चुनें।");
+  }
+}
+
+function removeAttachment() {
+  if (selectedAttachment?.previewUrl) URL.revokeObjectURL(selectedAttachment.previewUrl);
+  selectedAttachment = null;
+  const preview = document.getElementById("attachmentPreview");
+  const thumbnail = document.getElementById("attachmentThumbnail");
+  if (preview) preview.style.display = "none";
+  if (thumbnail) {
+    thumbnail.removeAttribute("src");
+    thumbnail.style.display = "none";
+  }
+}
+
+function openModal(id) {
+  closePlus();
+  const el = document.getElementById(id);
+  if (el) el.style.display = "flex";
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = "none";
+}
+
+function updateModelLabel() {
+  const s = document.getElementById("modelSelect");
+  const chip = document.getElementById("modelChipBtn");
+  if (s && chip) chip.textContent = "⚡ " + s.options[s.selectedIndex].text + " ▾";
+}
+
+function fillPrompt(text) {
+  const i = document.getElementById("userInput");
+  if (i) {
+    i.value = text;
+    i.focus();
+    autoGrow(i);
+  }
+}
+
+function saveApiKey() {
+  const inp = document.getElementById("apiKeyInput");
+  const k = inp ? inp.value.trim() : "";
+  if (k) {
+    localStorage.setItem("cloudgpt_key", k);
+    alert("API Key सेव हो गई!");
+    closeModal("keyModal");
+  }
+}
+
+function activateVIP() {
+  const inp = document.getElementById("vipCodeInput");
+  if (inp && inp.value.trim().toUpperCase() === "CLOUDPRO99") {
+    localStorage.setItem("cloudgpt_vip", "true");
+    isVIP = true;
+    alert("बधाई हो! VIP Pro अनलॉक हो गया है!");
+    location.reload();
+  } else {
+    alert("गलत VIP कोड! कृपया सही कोड डालें।");
+  }
+}
+
+function unlockBonusScript() {
+  window.open(ADSTERRA_SMARTLINK, "_blank");
+  proCredits++;
+  localStorage.setItem("cloudgpt_pro_credits", proCredits);
+  alert("आपको 1 बोनस Pro Credit मिल गया है!");
+}
+
+function runProTool() {
+  if (!isVIP && proCredits <= 0) return openModal("vipModal");
+  const topic = prompt("वीडियो टॉपिक लिखें:");
+  if (!topic) return;
+  if (!isVIP) {
+    proCredits--;
+    localStorage.setItem("cloudgpt_pro_credits", proCredits);
+  }
+  const lang = document.getElementById("langSelect")?.value || "Hindi";
+  const tone = document.getElementById("toneSelect")?.value || "Viral";
+  const p = `टॉपिक: "${topic}", भाषा: ${lang}, अंदाज: ${tone} — के लिए एक वायरल YouTube/Reels स्क्रिप्ट लिखें।`;
+  sendMessage(p, `🚀 Viral Reel पैकेज: ${topic}`);
+}
+
+async function sendMessage(overridePrompt = null, displayLabel = null) {
+  const inp = document.getElementById("userInput");
+  const rawText = overridePrompt || (inp ? inp.value.trim() : "");
+  const attachment = selectedAttachment;
+  if (!rawText && !attachment) return;
+  const userPrompt = rawText || (attachment.kind === "image"
+    ? "Please describe and analyze this image."
+    : `Please read and summarize the attached file "${attachment.name}".`);
+  const userMessage = attachment
+    ? (rawText ? `${rawText}\n📎 ${attachment.name}` : `📎 ${attachment.name}`)
+    : rawText;
+
+  const w = document.getElementById("welcomeBox");
+  if (w) w.style.display = "none";
+
+  appendMessage("user", displayLabel || userMessage);
+  if (!overridePrompt && inp) {
+    inp.value = "";
+    inp.style.height = "auto";
+  }
+
+  if (!attachment && !overridePrompt && /(फोटो बनाओ|चित्र बनाओ|इमेज बनाओ|image बनाओ|draw |generate image)/i.test(rawText)) {
+    const cp = rawText.replace(/(फोटो बनाओ|चित्र बनाओ|इमेज बनाओ|image बनाओ|draw |generate image)/gi, "").trim() || rawText;
+    const imgBase = "https://pollinations.ai" + "/prompt/";
+    const url = imgBase + encodeURIComponent(cp) + "?width=1024&height=1024&nologo=true&seed=" + Date.now();
+    const b = appendMessage("ai", "आपकी HD पिक्चर तैयार है:");
+    const img = document.createElement("img");
+    img.src = url;
+    img.className = "chat-img";
+    b.appendChild(img);
+    addShareButtons(b, "CloudGPT Pro AI से बनाई गई पिक्चर: " + url);
+    return;
+  }
+
+  const sendBtn = document.getElementById("sendBtn");
+  if (sendBtn) sendBtn.disabled = true;
+
+  const aiBubble = appendMessage("ai", "सोच रहा हूँ...");
+  const textNode = aiBubble.querySelector(".ai-body");
+
+  const selectedModel = document.getElementById("modelSelect")?.value || "openrouter/free";
+  let messageContent = userPrompt;
+  if (attachment?.kind === "image") {
+    messageContent = [
+      { type: "text", text: userPrompt },
+      { type: "image_url", image_url: { url: attachment.content } }
+    ];
+  } else if (attachment?.kind === "pdf") {
+    messageContent = [
+      { type: "text", text: userPrompt },
+      { type: "file", file: { filename: attachment.name, file_data: attachment.content } }
+    ];
+  } else if (attachment?.kind === "text") {
+    messageContent = `${userPrompt}\n\n--- ${attachment.name} ---\n${attachment.content}`;
+  }
+
+  let ok = false;
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: selectedModel,
+        stream: true,
+        messages: [
+          { role: "system", content: "तुम CloudGPT Pro AI हो, हिंदी और Hinglish में मदद करने वाले स्मार्ट असिस्टेंट।" },
+          { role: "user", content: messageContent }
+        ]
+      })
+    });
+
+    if (!res.ok) throw new Error("Chat request failed");
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let reply = "";
+    const appendEvent = (event) => {
+      for (const line of event.split(/\r?\n/)) {
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (!data || data === "[DONE]") continue;
+        const chunk = JSON.parse(data);
+        const content = chunk.choices?.[0]?.delta?.content;
+        if (typeof content === "string") {
+          reply += content;
+          textNode.textContent = reply;
+        }
+      }
+    };
+
+    while (true) {
+      const { done, value } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      const events = buffer.split(/\r?\n\r?\n/);
+      buffer = events.pop() || "";
+      for (const event of events) appendEvent(event);
+      if (done) break;
+    }
+    if (buffer.trim()) appendEvent(buffer);
+    ok = Boolean(reply.trim());
+  } catch (e) {
+    textNode.textContent = "सर्वर व्यस्त है, कृपया पुनः प्रयास करें।";
+  }
+
+  if (!ok && textNode.textContent === "सोच रहा हूँ...") {
+    textNode.textContent = "सर्वर व्यस्त है, कृपया पुनः प्रयास करें।";
+  }
+
+  if (sendBtn) sendBtn.disabled = false;
+  if (ok) {
+    saveHistory(userMessage, textNode.textContent);
+    addShareButtons(aiBubble, textNode.textContent);
+    if (attachment) removeAttachment();
+  }
+}
+
+function appendMessage(role, text) {
+  const ca = document.getElementById("chatArea");
+  const div = document.createElement("div");
+  div.className = "msg " + (role === "user" ? "user-msg" : "ai-msg");
+  if (role === "ai") {
+    div.innerHTML = `<div class="ai-header"><span>CloudGPT Pro AI</span></div><div class="ai-body"></div>`;
+    div.querySelector(".ai-body").textContent = text;
+  } else {
+    div.textContent = text;
+  }
+  ca.appendChild(div);
+  ca.scrollTop = ca.scrollHeight;
+  return div;
+}
+
+function addShareButtons(box, text) {
+  const st = text + "\n\n✨ CloudGPT Pro AI से बनाया गया: " + APP_URL;
+  const bar = document.createElement("div");
+  bar.className = "share-bar";
+
+  const c = document.createElement("button");
+  c.className = "s-btn s-copy";
+  c.textContent = "📋 Copy";
+  c.onclick = () => {
+    navigator.clipboard.writeText(st);
+    c.textContent = "✅ Copied!";
+    setTimeout(() => c.textContent = "📋 Copy", 2000);
+  };
+
+  const w = document.createElement("a");
+  w.className = "s-btn s-wa";
+  w.textContent = "💬 WhatsApp";
+  const waBase = "https://whatsapp.com" + "/send?text=";
+  w.href = waBase + encodeURIComponent(st);
+  w.target = "_blank";
+
+  const s = document.createElement("button");
+  s.className = "s-btn s-social";
+  s.textContent = "📤 Share";
+  s.onclick = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: "CloudGPT Pro AI", text: st }); } catch (e) {}
+    } else {
+      navigator.clipboard.writeText(st);
+      alert("टेक्स्ट कॉपी हो गया है!");
+    }
+  };
+
+  bar.append(c, w, s);
+  box.appendChild(bar);
+}
+
+function generateModalImage() {
+  const p = document.getElementById("imgPromptInput")?.value.trim();
+  if (!p) return alert("आइडिया लिखें!");
+  const dim = document.getElementById("imgStyleSelect")?.value || "1024x1024";
+  const [w, h] = dim.split("x");
+  const imgBase = "https://pollinations.ai" + "/prompt/";
+  const url = imgBase + encodeURIComponent(p) + `?width=${w}&height=${h}&nologo=true&seed=` + Date.now();
+  const img = document.getElementById("modalGeneratedImg");
+  const dl = document.getElementById("modalImgDl");
+  if (img) img.src = url;
+  if (dl) dl.href = url;
+}
+
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = document.getElementById("userInput");
+  if (!SR) {
+    alert("बोलकर लिखने के लिए नीचे कीबोर्ड के माइक (🎤) का उपयोग करें।");
+    if (input) input.focus();
+    return;
+  }
+  try {
+    const r = new SR();
+    r.lang = "hi-IN";
+    r.onresult = (e) => { if (input) input.value = e.results[0][0].transcript; };
+    r.start();
+  } catch (e) {}
+}
+</script>
+  <!-- 8K Pro Wallpaper Studio Modal -->
+<div id="proWallpaperModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:9999; overflow-y:auto; padding:16px;">
+  <div style="max-width:440px; margin:20px auto; background:#111827; border:1px solid #374151; border-radius:16px; padding:18px; color:#fff; position:relative;">
+    <button onclick="document.getElementById('proWallpaperModal').style.display='none'" style="position:absolute; top:12px; right:14px; background:none; border:none; color:#9ca3af; font-size:22px; cursor:pointer;">×</button>
+    <h3 style="margin:0 0 12px; font-size:18px;">🎨 Pinterest फोटो-एडिटिंग 8K स्टूडियो</h3>
+
+    <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+      <button type="button" class="wp-style-btn active-wp" onclick="selectWpStyle(this,'studio')" style="padding:6px 10px; border-radius:8px; border:1px solid #4b5563; background:#1f2937; color:#fff; font-size:12px; cursor:pointer;">📸 Bokeh Studio</button>
+      <button type="button" class="wp-style-btn" onclick="selectWpStyle(this,'wings')" style="padding:6px 10px; border-radius:8px; border:1px solid #4b5563; background:#1f2937; color:#fff; font-size:12px; cursor:pointer;">🪽 Neon Wings</button>
+      <button type="button" class="wp-style-btn" onclick="selectWpStyle(this,'royal')" style="padding:6px 10px; border-radius:8px; border:1px solid #4b5563; background:#1f2937; color:#fff; font-size:12px; cursor:pointer;">👑 Royal Palace</button>
+      <button type="button" class="wp-style-btn" onclick="selectWpStyle(this,'dreamy')" style="padding:6px 10px; border-radius:8px; border:1px solid #4b5563; background:#1f2937; color:#fff; font-size:12px; cursor:pointer;">🌸 Dreamy Aesthetic</button>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <button type="button" id="sizeMobile" class="active-wp" onclick="selectWpSize('mobile')" style="flex:1; padding:7px; border-radius:8px; border:1px solid #6366f1; background:#312e81; color:#fff; font-size:12px; cursor:pointer;">📱 मोबाइल (9:16)</button>
+      <button type="button" id="sizeDesktop" onclick="selectWpSize('desktop')" style="flex:1; padding:7px; border-radius:8px; border:1px solid #4b5563; background:#1f2937; color:#fff; font-size:12px; cursor:pointer;">💻 डेस्कटॉप (16:9)</button>
+    </div>
+
+    <textarea id="wpPromptInput" rows="2" placeholder="कैसा बैकग्राउंड चाहिए लिखें (जैसे: Blurred fairy lights bokeh)..." style="width:100%; box-sizing:border-box; padding:10px; border-radius:10px; border:1px solid #374151; background:#1f2937; color:#fff; font-size:13px; margin-bottom:8px;"></textarea>
+
+    <button type="button" onclick="fillMagicIdea()" style="width:100%; padding:8px; margin-bottom:8px; border:1px dashed #818cf8; border-radius:10px; background:rgba(99,102,241,0.15); color:#c7d2fe; font-size:13px; cursor:pointer;">🎲 जादुई आइडिया (फोटो एडिटिंग बैकग्राउंड)</button>
+    <button type="button" id="wpGenerateBtn" onclick="generateProWallpaper()" style="width:100%; padding:11px; border:none; border-radius:10px; background:linear-gradient(135deg,#6366f1,#ec4899); color:#fff; font-weight:700; font-size:14px; cursor:pointer;">✨ 8K बैकग्राउंड बनाएं (Free)</button>
+
+    <p id="wpStatusMsg" style="display:none; font-size:13px; margin:10px 0 0; text-align:center;"></p>
+
+    <div id="wpResultBox" style="display:none; margin-top:12px;">
+      <img id="wpPreviewImg" src="" alt="8K Pro Wallpaper" style="width:100%; max-height:420px; object-fit:contain; border-radius:10px; background:#000;">
+      <button type="button" onclick="downloadProWallpaper()" style="margin-top:10px; width:100%; padding:11px; border:none; border-radius:10px; background:#2563eb; color:#fff; font-weight:700; font-size:14px; cursor:pointer;">⬇ डाउनलोड करें (CloudGPT Pro AI बैज के साथ)</button>
+      <button type="button" id="wpShareAllBtn" onclick="shareProWallpaper()" style="margin-top:10px; width:100%; padding:11px; border:none; border-radius:10px; background:linear-gradient(135deg,#ec4899,#8b5cf6,#25D366); color:#fff; font-weight:700; font-size:13.5px; cursor:pointer;">🚀 Instagram, Facebook और WhatsApp पर शेयर करें</button>
+    </div>
+  </div>
+</div>
+
+<!-- स्क्रीन पर नीचे दाईं ओर चमकता हुआ शॉर्टकट बटन -->
+<button onclick="document.getElementById('proWallpaperModal').style.display='block'" style="position:fixed; bottom:145px; right:16px; z-index:9998; background:linear-gradient(135deg,#6366f1,#ec4899); color:#fff; border:none; border-radius:50px; padding:10px 16px; font-weight:700; font-size:13px; box-shadow:0 4px 15px rgba(236,72,153,0.4); cursor:pointer;">🎨 8K वॉलपेपर</button>
+
+
+  <script>
+  let selectedWpStyle = 'studio';
+  let selectedWpSize = 'mobile';
+  let currentGeneratedUrl = '';
+
+  const magicIdeasList = [
+    "Aesthetic blurred fairy lights bokeh background with soft warm golden glow and misty smoke, empty center space for photo editing",
+    "Glowing cyan and pink neon angel wings centered on a dark moody brick wall with soft fog, Pinterest photo editing backdrop",
+    "Dreamy pastel pink clouds and cherry blossom petals falling in golden hour sunset sky, soft blurred background for portrait",
+    "Royal luxury marble arch palace hallway with warm golden chandeliers and red velvet carpet, blurred depth of field, empty foreground",
+    "Aesthetic dark emerald forest with magical glowing fireflies and sunbeams through trees, blurred bokeh background for photo cutout",
+    "Futuristic circular neon halo ring floating in purple and blue mist, clean dark floor reflection, Pinterest portrait backdrop"
+  ];
+
+  const secretBoosters = {
+    studio: "Pinterest aesthetic photo editing background, creamy DSLR f1.4 bokeh blur, soft studio rim lighting, empty center foreground for person cutout, no people, no person, ultra sharp 8k backdrop",
+    wings: "Pinterest viral photo manipulation backdrop, symmetrical glowing neon angel wings in center, dark atmospheric smoke, space in middle to place a person, no people, no human, 8k wallpaper",
+    royal: "Pinterest luxury royal aesthetic background, grand golden palace interior, soft blurred background bokeh, clean empty center stage for portrait photo editing, no people, 8k masterpiece",
+    dreamy: "Pinterest dreamy aesthetic scenery backdrop, pastel sunset sky and soft bokeh flowers, shallow depth of field, clean empty foreground space for photo editing, no people, 8k resolution"
+  };
+
+  function selectWpStyle(btn, style) {
+    selectedWpStyle = style;
+    document.querySelectorAll('.wp-style-btn').forEach(b => b.classList.remove('active-wp'));
+    btn.classList.add('active-wp');
+  }
+
+  function selectWpSize(size) {
+    selectedWpSize = size;
+    const m = document.getElementById('sizeMobile');
+    const d = document.getElementById('sizeDesktop');
+    if (m) m.classList.toggle('active-wp', size === 'mobile');
+    if (d) d.classList.toggle('active-wp', size === 'desktop');
+  }
+
+  function fillMagicIdea() {
+    const inp = document.getElementById('wpPromptInput');
+    if (!inp) return;
+    inp.value = magicIdeasList[Math.floor(Math.random() * magicIdeasList.length)];
+  }
+
+  function generateProWallpaper() {
+    const inp = document.getElementById('wpPromptInput');
+    const statusEl = document.getElementById('wpStatusMsg');
+    const resultBox = document.getElementById('wpResultBox');
+    const previewImg = document.getElementById('wpPreviewImg');
+    const genBtn = document.getElementById('wpGenerateBtn');
+
+    const userPrompt = inp ? inp.value.trim() : "";
+    if (!userPrompt) {
+      alert("कृपया कुछ लिखें या '🎲 जादुई आइडिया' बटन दबाएं!");
+      return;
+    }
+
+    const width = selectedWpSize === 'mobile' ? 768 : 1344;
+    const height = selectedWpSize === 'mobile' ? 1344 : 768;
+    const booster = secretBoosters[selectedWpStyle] || secretBoosters.studio;
+    const finalPrompt = userPrompt + ", " + booster;
+    const seed = Math.floor(Math.random() * 999999);
+    const hostUrl = "https://image." + "pollinations.ai";
+    const pathUrl = "/prompt/";
+
+        const primaryUrl = hostUrl + pathUrl + encodeURIComponent(finalPrompt) + "?width=" + width + "&height=" + height + "&nologo=true&seed=" + seed;
+    const backupUrl = "https://pollinations.ai" + pathUrl + encodeURIComponent(finalPrompt) + "?width=" + width + "&height=" + height + "&nologo=true&seed=" + (seed + 1);
+
+    if (genBtn) genBtn.disabled = true;
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.style.color = '#fbbf24';
+      statusEl.textContent = '⚡ Pinterest फोटो-एडिटिंग बैकग्राउंड तैयार हो रहा है... (5-10 सेकंड रुकें)';
+    }
+
+    function showSuccess(url) {
+      currentGeneratedUrl = url;
+      if (previewImg) previewImg.src = url;
+      if (resultBox) resultBox.style.display = 'block';
+      if (statusEl) {
+        statusEl.style.color = '#34d399';
+        statusEl.textContent = '✅ अल्ट्रा-HD बैकग्राउंड तैयार है!';
+      }
+      if (genBtn) genBtn.disabled = false;
+    }
+
+    const img1 = new Image();
+    img1.onload = function() { showSuccess(primaryUrl); };
+    img1.onerror = function() {
+      const img2 = new Image();
+      img2.onload = function() { showSuccess(backupUrl); };
+      img2.onerror = function() {
+        if (statusEl) {
+          statusEl.style.color = '#f87171';
+          statusEl.textContent = '⚠️ सर्वर व्यस्त है—कृपया 5 सेकंड बाद दोबारा प्रयास करें।';
+        }
+        if (genBtn) genBtn.disabled = false;
+      };
+      img2.src = backupUrl;
+    };
+    img1.src = primaryUrl;
+  }
+
+  function buildBrandedBlob() {
+    return new Promise(function(resolve, reject) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const cropBottom = 48;
+        canvas.width = img.naturalWidth || 768;
+        canvas.height = (img.naturalHeight || 1344) - cropBottom;
+
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+
+        const badgeText = "✨ CloudGPT Pro AI";
+        const fontSize = Math.max(18, Math.round(canvas.width * 0.028));
+        ctx.font = "bold " + fontSize + "px sans-serif";
+        const textWidth = ctx.measureText(badgeText).width;
+        const boxW = textWidth + 32;
+        const boxH = fontSize + 20;
+        const x = canvas.width - boxW - 18;
+        const y = canvas.height - boxH - 18;
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+        ctx.fillRect(x, y, boxW, boxH);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badgeText, x + 16, y + boxH / 2);
+
+        canvas.toBlob(function(blob) {
+          if (blob) resolve(blob);
+          else reject(new Error("Blob failed"));
+        }, 'image/jpeg', 0.94);
+      };
+      img.onerror = reject;
+      img.src = currentGeneratedUrl;
+    });
+  }
+
+  async function downloadProWallpaper() {
+    if (!currentGeneratedUrl) return;
+    const statusEl = document.getElementById('wpStatusMsg');
+    if (statusEl) {
+      statusEl.style.color = '#fbbf24';
+      statusEl.textContent = '⏳ CloudGPT Pro AI बैज लगाकर डाउनलोड हो रहा है...';
+    }
+    try {
+      const blob = await buildBrandedBlob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = "CloudGPT-Pro-AI-8K-" + Date.now() + ".jpg";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(blobUrl);
+      if (statusEl) {
+        statusEl.style.color = '#34d399';
+        statusEl.textContent = '✅ CloudGPT Pro AI वॉटरमार्क के साथ डाउनलोड हो गया!';
+      }
+    } catch (e) {
+      window.open(currentGeneratedUrl, '_blank');
+    }
+  }
+
+  async function shareProWallpaper() {
+    if (!currentGeneratedUrl) return;
+    const btn = document.getElementById('wpShareAllBtn');
+    const origText = btn ? btn.textContent : '';
+    const siteLink = "https://cloudgpt-pro-ai.vercel.app/";
+    const shareText = "🔥 मैंने CloudGPT Pro AI से यह कमाल का 8K Pinterest बैकग्राउंड बनाया है! 👉 आप भी फ्री में बनाएं: " + siteLink;
+    const waBase = "https://wa.me" + "/?text=";
+    if (btn) btn.textContent = '⏳ शेयर मेन्यू खुल रहा है...';
+
+    try {
+      const blob = await buildBrandedBlob();
+      const file = new File([blob], 'CloudGPT-Pro-AI-8K.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: 'CloudGPT Pro AI', text: shareText, files: [file] });
+      } else if (navigator.share) {
+        await navigator.share({ title: 'CloudGPT Pro AI', text: shareText, url: siteLink });
+      } else {
+        window.open(waBase + encodeURIComponent(shareText + " " + currentGeneratedUrl), '_blank');
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        window.open(waBase + encodeURIComponent(shareText + " " + currentGeneratedUrl), '_blank');
+      }
+    } finally {
+      if (btn) btn.textContent = origText;
+    }
+  }
+ </script>
+<!-- ====== PINTEREST 8K STUDIO START ====== -->
+<style>
+#pinterestHubModal{display:none;position:fixed;inset:0;background:#0a0a0c;z-index:999999;overflow-y:auto;font-family:sans-serif;color:#fff}
+.pin-header{position:sticky;top:0;background:rgba(10,10,12,.96);backdrop-filter:blur(12px);padding:12px 14px;border-bottom:1px solid #222;z-index:100}
+.pin-top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pin-brand{font-size:18px;font-weight:800;color:#e60023}
+.pin-close-btn{background:#222;color:#fff;border:none;padding:7px 15px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer}
+.pin-search-box{display:flex;gap:8px;margin-bottom:10px}
+.pin-search-box input{flex:1;padding:10px 15px;border-radius:24px;border:1px solid #333;background:#1a1a1f;color:#fff;font-size:14px;outline:none}
+.pin-search-box button{background:#e60023;color:#fff;border:none;padding:0 18px;border-radius:24px;font-weight:700;cursor:pointer}
+.pin-cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.pin-cats::-webkit-scrollbar{display:none}
+.pin-cat-btn{background:#1a1a1f;color:#ddd;border:none;padding:7px 14px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.pin-cat-btn.active{background:#fff;color:#000}
+.pin-masonry{column-count:2;column-gap:10px;padding:10px;max-width:1300px;margin:auto}
+@media(min-width:768px){.pin-masonry{column-count:4;column-gap:14px}}
+.pin-card{break-inside:avoid;background:#141418;border-radius:16px;overflow:hidden;margin-bottom:10px;cursor:zoom-in}
+.pin-card img{width:100%;display:block;background:#1e1e24}
+.pin-overlay-btns{padding:7px;display:flex;gap:5px;background:#141418}
+.pin-dl-clean{flex:1;background:#e60023;color:#fff;border:none;padding:7px 4px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+.pin-dl-wm{flex:1;background:#2b2b36;color:#fff;border:none;padding:7px 4px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
+#pinStatusMsg{text-align:center;padding:22px;color:#888;font-size:14px}
+#pinZoomModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:1000000;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+#pinZoomModal img{max-width:100%;max-height:76vh;border-radius:16px;margin-bottom:16px}
+.pin-zoom-bar{display:flex;gap:10px;width:100%;max-width:420px}
+</style>
+<div id="pinterestHubModal" onscroll="handlePinScroll(this)">
+  <div class="pin-header">
+    <div class="pin-top-row">
+      <div class="pin-brand">📌 Pinterest 8K Studio</div>
+      <button class="pin-close-btn" onclick="closePinterestHub()">✕ बंद करें</button>
+    </div>
+    <div class="pin-search-box">
+      <input type="text" id="pinSearchInput" placeholder="खोजें: Neon, Supercar, Palace, Nature, Galaxy..." onkeypress="if(event.key==='Enter')searchPins()">
+      <button onclick="searchPins()">खोजें</button>
+    </div>
+    <div class="pin-cats">
+      <button class="pin-cat-btn active" onclick="selectPinCat(this,'neon night city lights')">🔥 Trending</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this,'bokeh forest nature background')">📸 Bokeh & BG</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this,'sports car supercar luxury')">🏎️ Supercars</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this,'royal palace architecture india')">👑 Royal Palace</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this,'motorcycle racing bike')">🏍️ Superbikes</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this,'sunset mountains aesthetic')">🌸 Aesthetic</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this,'hindu temple shiva art')">🔱 Spiritual</button>
+      <button class="pin-cat-btn" onclick="selectPinCat(this,'nebula galaxy space 4k')">🌌 Galaxy 8K</button>
+    </div>
+  </div>
+  <div class="pin-masonry" id="pinMasonryGrid"></div>
+  <div id="pinStatusMsg">⏳ 8K वॉलपेपर लोड हो रहे हैं...</div>
+</div>
+  <div id="pinZoomModal" onclick="if(event.target===this)closePinZoom()">
+  <img id="pinZoomImg" src="" alt="Full Screen 8K">
+  <div class="pin-zoom-bar">
+    <button class="pin-dl-clean" style="padding:12px;font-size:14px" onclick="downloadPinImg(document.getElementById('pinZoomImg').src,false)">⬇ Save 8K</button>
+    <button class="pin-dl-wm" style="padding:12px;font-size:14px" onclick="downloadPinImg(document.getElementById('pinZoomImg').src,true)">✨ Badge 8K</button>
+    <button class="pin-close-btn" style="padding:12px 18px" onclick="closePinZoom()">✕</button>
+  </div>
+  </div>
+<script>
+let currentWikiQuery='bokeh lights blur background',wikiOffset=0,isWikiLoading=false;
+function openPinterestHub(){document.getElementById('pinterestHubModal').style.display='block';if(document.getElementById('pinMasonryGrid').innerHTML.trim()===''){wikiOffset=0;fetchWikiPins();}}
+function closePinterestHub(){document.getElementById('pinterestHubModal').style.display='none';}
+function openPinZoom(src){document.getElementById('pinZoomImg').src=src;document.getElementById('pinZoomModal').style.display='flex';}
+function closePinZoom(){document.getElementById('pinZoomModal').style.display='none';}
+function selectPinCat(btn,q){document.querySelectorAll('.pin-cat-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentWikiQuery=q;wikiOffset=0;document.getElementById('pinMasonryGrid').innerHTML='';fetchWikiPins();}
+function searchPins(){const v=document.getElementById('pinSearchInput').value.trim();if(!v)return;document.querySelectorAll('.pin-cat-btn').forEach(b=>b.classList.remove('active'));currentWikiQuery=v+' OR '+v+' background OR '+v+' wallpaper';wikiOffset=0;document.getElementById('pinMasonryGrid').innerHTML='';fetchWikiPins();}
+function handlePinScroll(el){if(!isWikiLoading&&el.scrollTop+el.clientHeight>=el.scrollHeight-450)fetchWikiPins();}
+async function fetchWikiPins(){
+  if(isWikiLoading)return;isWikiLoading=true;
+  const st=document.getElementById('pinStatusMsg');st.textContent='⏳ और नए 8K बैकग्राउंड लोड हो रहे हैं...';
+  try{
+    const apiUrl=['https:/','commons.wikimedia.org','w','api.php?action=query&generator=search&gsrsearch=filetype:bitmap+'].join('/')+encodeURIComponent(currentWikiQuery)+'&gsrnamespace=6&gsrlimit=30&gsroffset='+wikiOffset+'&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*';
+    const res=await fetch(apiUrl);const data=await res.json();
+    const pages=data.query&&data.query.pages?Object.values(data.query.pages):[];
+    if(!pages.length){st.innerHTML='✅ सभी वॉलपेपर लोड हो गए! <a href="'+['https:/','https://pinterest.com','search','pins','?q='+encodeURIComponent(document.getElementById('pinSearchInput').value||'photo editing background')].join('/')+'" target="_blank" style="color:#ff3b5c;font-weight:bold;">📌 असली Pinterest पर देखें ↗</a>';isWikiLoading=false;return;}
+    wikiOffset+=30;const grid=document.getElementById('pinMasonryGrid');
+    pages.forEach(p=>{
+      if(p.imageinfo&&p.imageinfo[0]){
+        const t=p.imageinfo[0].thumburl||p.imageinfo[0].url,f=p.imageinfo[0].url;
+        const c=document.createElement('div');c.className='pin-card';c.style.position='relative';
+        c.innerHTML=`<img src="${t}" onclick="openPinZoom('${f}')" loading="lazy"><button onclick="downloadPinImg('${f}',false)" style="position:absolute;top:8px;right:8px;background:#e60023;color:#fff;border:none;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer">Save</button><button onclick="downloadPinImg('${f}',true)" style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.2);padding:4px 9px;border-radius:14px;font-size:11px;cursor:pointer">✨ Badge</button>`;
+        grid.appendChild(c);
+      }
+    });
+    st.textContent='⬇️ नीचे स्क्रॉल करें — अपने-आप और बैकग्राउंड लोड होंगे';
+  }catch(e){st.textContent='⚠️ नेटवर्क धीमा है, थोड़ा और नीचे स्क्रॉल करें।';}
+  isWikiLoading=false;
+}
+async function downloadPinImg(url,wm){
+  try{
+    const r=await fetch(url),b=await r.blob(),i=new Image();i.crossOrigin='anonymous';
+    i.onload=function(){
+      const cv=document.createElement('canvas');cv.width=i.width;cv.height=i.height;
+      const cx=cv.getContext('2d');cx.drawImage(i,0,0);
+      if(wm){const p=Math.round(cv.width*.03),fs=Math.max(20,Math.round(cv.width*.032));cx.font='bold '+fs+'px sans-serif';const tx='✨ CloudGPT Pro AI',tw=cx.measureText(tx).width;cx.fillStyle='rgba(0,0,0,.7)';cx.fillRect(cv.width-tw-p*2,cv.height-fs-p*1.8,tw+p*1.5,fs+p);cx.fillStyle='#fff';cx.fillText(tx,cv.width-tw-p*1.25,cv.height-p*1.1);}
+      const a=document.createElement('a');a.download='CloudGPT_Pro_8K_'+Date.now()+'.jpg';a.href=cv.toDataURL('image/jpeg',.95);a.click();
+    };i.src=URL.createObjectURL(b);
+  }catch(e){window.open(url,'_blank');}
+}
+document.addEventListener('click',function(e){const b=e.target.closest('button,a');if(b&&b.textContent&&b.textContent.includes('8K वॉलपेपर')){e.preventDefault();e.stopImmediatePropagation();openPinterestHub();}},true);
+</script>
+  <script>
+  let currentPinPrompt = "trending aesthetic 8k wallpaper background";
+  let isPinLoading = false;
+  let pinSeedCounter = 0;
+
+  const pinStyleMix = [
+    "cinematic lighting, ultra realistic, depth of field, 8k",
+    "vibrant neon glow, cyberpunk atmosphere, masterpiece, 8k",
+    "golden hour sunlight, dreamy bokeh, sharp focus, 8k",
+    "dark moody contrast, luxury studio photography, 8k",
+    "ethereal fantasy art, glowing particles, magical, 8k",
+    "minimalist modern aesthetic, clean composition, ultra HD",
+    "dramatic shadows, hyper detailed textures, photorealistic",
+    "iridescent reflections, futuristic sleek design, 8k"
+  ];
+
+  window.openPinterestHub = function() {
+    document.getElementById('pinterestHubModal').style.display = 'block';
+    const grid = document.getElementById('pinMasonryGrid');
+    if (grid) {
+      grid.innerHTML = '';
+      pinSeedCounter = 0;
+      loadInfinitePins(12);
+    }
+  };
+
+  window.selectPinCat = function(btn, queryText) {
+    document.querySelectorAll('.pin-cat-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    currentPinPrompt = queryText + " 8k wallpaper background";
+    pinSeedCounter = 0;
+    document.getElementById('pinMasonryGrid').innerHTML = '';
+    loadInfinitePins(12);
+  };
+
+  window.searchPins = function() {
+    const q = document.getElementById('pinSearchInput').value.trim();
+    if (q) {
+      document.querySelectorAll('.pin-cat-btn').forEach(b => b.classList.remove('active'));
+      currentPinPrompt = q + " 8k hd wallpaper background";
+      pinSeedCounter = 0;
+      document.getElementById('pinMasonryGrid').innerHTML = '';
+      loadInfinitePins(12);
+    }
+  };
+
+  window.loadInfinitePins = function(batch = 10) {
+    if (isPinLoading) return;
+    isPinLoading = true;
+
+    const grid = document.getElementById('pinMasonryGrid');
+    const heights =;
+
+    for (let i = 0; i < batch; i++) {
+      pinSeedCounter++;
+      const seed = Math.floor(Math.random() * 9999999) + pinSeedCounter * 97;
+      const style = pinStyleMix[(pinSeedCounter + i) % pinStyleMix.length];
+      const h = heights[pinSeedCounter % heights.length];
+
+      const fullPrompt = encodeURIComponent(`${currentPinPrompt}, ${style}, variation ${pinSeedCounter}`);
+      const imgUrl = `https://pollinations.ai{fullPrompt}?width=576&height=${h}&seed=${seed}&nologo=true`;
+
+      const card = document.createElement('div');
+      card.className = 'pin-card';
+      card.style.minHeight = '180px';
+
+      card.innerHTML = `
+        <img src="${imgUrl}" loading="lazy" alt="8K Wallpaper"
+             onerror="this.parentElement.remove()"
+             onclick="openPinZoom('${imgUrl}')">
+        <div class="pin-overlay-btns">
+          <button class="pin-dl-clean" onclick="event.stopPropagation(); downloadPinImg('${imgUrl}', false)">⬇ Save</button>
+          <button class="pin-dl-wm" onclick="event.stopPropagation(); downloadPinImg('${imgUrl}', true)">✨ Badge</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    }
+
+    setTimeout(() => { isPinLoading = false; }, 600);
+  };
+
+  window.handlePinScroll = function(el) {
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 400) {
+      loadInfinitePins(10);
+    }
+  };
+  </script>
+  
+
+<!-- ====== PINTEREST 8K STUDIO END ====== -->
+  <!-- 🔒 SECRET AUTO-UPDATE AI TEAM MODAL -->
+<div id="secretAutoUpdateModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:999999; padding:16px; overflow-y:auto; font-family:sans-serif; color:#fff;">
+  <div style="max-width:480px; margin:20px auto; background:#141418; border:1px solid #2e2e38; border-radius:16px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2a2a35; padding-bottom:12px; margin-bottom:16px;">
+      <h3 style="margin:0; font-size:18px; color:#a855f7;">🤖 Auto-Update AI Team (Admin)</h3>
+      <button onclick="document.getElementById('secretAutoUpdateModal').style.display='none'" style="background:#27272a; border:none; color:#fff; width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:16px;">✕</button>
+    </div>
+
+    <label style="display:block; font-size:12px; color:#a1a1aa; margin-bottom:4px;">🔑 GitHub Personal Access Token (repo अनुमति के साथ):</label>
+    <input type="password" id="ghAdminToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; border:1px solid #3f3f46; background:#09090b; color:#fff; margin-bottom:12px; font-size:14px;">
+<label style="display:block; font-size:12px; color:#a1a1aa; margin-bottom:4px;">🤖 OpenRouter API Key (sk-or-v1-...):</label>
+<input type="password" id="orAdminKey" placeholder="sk-or-v1-xxxxxxxxxxxxxxxxxxxx" style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; border:1px solid #3f3f46; background:#09090b; color:#fff; margin-bottom:12px; font-size:14px;">
+    <label style="display:block; font-size:12px; color:#a1a1aa; margin-bottom:4px;">🛠️ समस्या या नया बदलाव लिखें (जैसे: Pinterest 8K Studio स्क्रोल ठीक करें):</label>
+    <textarea id="aiUpdatePrompt" rows="4" placeholder="यहाँ लिखें कि वेबसाइट में क्या ठीक करना है या क्या नया जोड़ना है..." style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; border:1px solid #3f3f46; background:#09090b; color:#fff; margin-bottom:14px; font-size:14px; resize:vertical;"></textarea>
+
+    <button id="runAutoUpdateBtn" onclick="runAutoUpdateTeam()" style="width:100%; padding:12px; border:none; border-radius:10px; background:linear-gradient(135deg,#7c3aed,#ec4899); color:#fff; font-weight:bold; font-size:15px; cursor:pointer;">🚀 AI से कोड लिखवाएं और Live अपडेट करें</button>
+
+    <div id="autoUpdateStatus" style="margin-top:14px; font-size:13px; color:#38bdf8; background:#09090b; padding:10px; border-radius:8px; border:1px solid #27272a; display:none; white-space:pre-wrap;"></div>
+  </div>
+</div>
+<script>
+(function() {
+  // पुराना सेव किया हुआ GitHub Token लोड करें
+  const savedToken = localStorage.getItem('cloudgpt_gh_token');
+  if (savedToken && document.getElementById('ghAdminToken')) {
+    <label style="display:block; font-size:12px; color:#a1a1aa; margin-bottom:4px;">🤖 OpenRouter API Key (sk-or-v1-...):</label>
+<input type="password" id="orAdminKey" placeholder="sk-or-v1-xxxxxxxxxxxxxxxxxxxx" style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; border:1px solid #3f3f46; background:#09090b; color:#fff; margin-bottom:12px; font-size:14px;">
+    document.getElementById('ghAdminToken').value = savedToken;
+  }
+
+  // लोगो या हेडिंग पर 5 बार टैप करने का डिटेक्टर
+  let tapCount = 0;
+  let tapTimer = null;
+
+  document.addEventListener('click', function(e) {
+    const text = (e.target.innerText || '').trim();
+    if (text === '✳' || text.includes('CloudGPT Pro AI')) {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 2000);
+
+      if (tapCount >= 5) {
+        tapCount = 0;
+        const pass = prompt('🔒 Admin पासवर्ड डालें:');
+        if (pass === 'CLOUDPRO99') {
+          document.getElementById('secretAutoUpdateModal').style.display = 'block';
+        } else if (pass !== null) {
+          alert('❌ गलत पासवर्ड!');
+        }
+      }
+    }
+  });
+})();
+
+async function runAutoUpdateTeam() {
+  const token = document.getElementById('ghAdminToken').value.trim();
+  const userRequest = document.getElementById('aiUpdatePrompt').value.trim();
+  const statusBox = document.getElementById('autoUpdateStatus');
+  const btn = document.getElementById('runAutoUpdateBtn');
+
+  if (!token || !userRequest) {
+    alert('कृपया GitHub Token और अपनी समस्या दोनों भरें!');
+    return;
+  }
+
+  localStorage.setItem('cloudgpt_gh_token', token);
+  statusBox.style.display = 'block';
+  statusBox.style.color = '#38bdf8';
+  btn.disabled = true;
+
+  const owner = 'ashokmegwanshiashokmegwanshi-cell';
+  const repo = 'cloudgpt-pro-ai';
+  const path = 'index.html';
+ const apiUrl = String.fromCharCode(104,116,116,112,115,58,47,47,97,112,105,46,103,105,116,104,117,98,46,99,111,109,47,114,101,112,111,115,47) + owner + '/' + repo + '/contents/' + path;
+
+  try {
+    // स्टेप 1: GitHub से वर्तमान index.html फ़ाइल लाएं
+    statusBox.innerText = '⏳ 1/3: GitHub से वर्तमान index.html पढ़ी जा रही है...';
+    const fileRes = await fetch(apiUrl, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+    });
+    if (!fileRes.ok) throw new Error('GitHub फ़ाइल नहीं मिली। अपना Token जांचें।');
+    const fileData = await fileRes.json();
+    const currentHtml = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ''))));
+
+    // स्टेप 2: OpenRouter AI से कोड अपडेट करवाएं
+    statusBox.innerText = '🤖 2/3: AI Team कोड में सुधार कर रही है...';
+   const openRouterKey =const openRouterKey = document.getElementById('orAdminKey').value.trim() || localStorage.getItem('admin_or_key') || '';
+if (openRouterKey) localStorage.setItem('admin_or_key', openRouterKey);
+    
+    const aiRes = await fetch(String.fromCharCode(104,116,116,112,115,58,47,47,111,112,101,110,114,111,117,116,101,114,46,97,105,47,97,112,105,47,118,49,47,99,104,97,116,47,99,111,109,112,108,101,116,105,111,110,115), {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openRouterKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'openrouter/free',
+                messages: [
+          {
+            role: 'system',
+            content: 'You are an expert web developer. Output ONLY exact search-and-replace blocks:\n<<<SEARCH>>>\nexact old lines from index.html\n<<<REPLACE>>>\nnew updated lines\n<<<END>>>\nNo markdown backticks, no explanations. For CSS fixes, match </head> and add <style> before it.'
+          },
+          {
+            role: 'user',
+            content: `User Request: ${userRequest}\n\nCurrent index.html:\n${currentHtml}`
+          }
+        ]
+      })
+    });
+
+    const aiData = await aiRes.json();
+    if (aiData.error) throw new Error(aiData.error.message || 'OpenRouter AI एरर');
+    let reply = (aiData.choices && aiData.choices[0] && aiData.choices[0].message) ? aiData.choices[0].message.content : '';
+    reply = reply.replace(/```[a-z]*\(\r\)?\n?/gi, '').replace(/```/g, '').trim();
+
+    const regex = /<<<SEARCH>>>\r?\n([\s\S]*?)\r?\n<<<REPLACE>>>\r?\n([\s\S]*?)\r?\n<<<END>>>/g;
+    let match;
+    let appliedCount = 0;
+
+    while ((match = regex.exec(reply)) !== null) {
+      const searchBlock = match[1].trim();
+      const replaceBlock = match[2];
+      if (currentHtml.includes(searchBlock)) {
+        currentHtml = currentHtml.replace(searchBlock, replaceBlock);
+        appliedCount++;
+      }
+    }
+
+    if (appliedCount === 0) {
+      throw new Error('AI पैच मैच नहीं हुआ। कृपया थोड़ा और स्पष्ट लिखें या दोबारा दबाएं।');
+    }
+
+    // स्टेप 3: नया कोड वापस GitHub पर पुश करें
+    statusBox.innerText = '🚀 3/3: अपडेटेड कोड GitHub और Vercel पर लाइव किया जा रहा है...';
+   const encodedContent = btoa(unescape(encodeURIComponent(currentHtml)));
+
+    const updateRes = await fetch(apiUrl, {
+      method: 'PUT',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: `AI Auto-Update: ${userRequest.slice(0, 50)}`,
+        content: encodedContent,
+        sha: fileData.sha
+      })
+    });
+
+    if (!updateRes.ok) throw new Error('GitHub पर सेव करने में त्रुटि हुई। Token में "repo" परमिशन जांचें।');
+
+    statusBox.style.color = '#4ade80';
+    statusBox.innerText = '✅ सफलता! कोड GitHub पर अपडेट हो गया है। Vercel अगले 30-45 सेकंड में वेबसाइट को लाइव अपडेट कर देगा।';
+  } catch (err) {
+    statusBox.style.color = '#f87171';
+    statusBox.innerText = '❌ त्रुटि: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+  </body>
+</html>
