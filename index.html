@@ -1013,5 +1013,150 @@ document.addEventListener('click',function(e){const b=e.target.closest('button,a
   
 
 <!-- ====== PINTEREST 8K STUDIO END ====== -->
+  <!-- 🔒 SECRET AUTO-UPDATE AI TEAM MODAL -->
+<div id="secretAutoUpdateModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:999999; padding:16px; overflow-y:auto; font-family:sans-serif; color:#fff;">
+  <div style="max-width:480px; margin:20px auto; background:#141418; border:1px solid #2e2e38; border-radius:16px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2a2a35; padding-bottom:12px; margin-bottom:16px;">
+      <h3 style="margin:0; font-size:18px; color:#a855f7;">🤖 Auto-Update AI Team (Admin)</h3>
+      <button onclick="document.getElementById('secretAutoUpdateModal').style.display='none'" style="background:#27272a; border:none; color:#fff; width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:16px;">✕</button>
+    </div>
+
+    <label style="display:block; font-size:12px; color:#a1a1aa; margin-bottom:4px;">🔑 GitHub Personal Access Token (repo अनुमति के साथ):</label>
+    <input type="password" id="ghAdminToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; border:1px solid #3f3f46; background:#09090b; color:#fff; margin-bottom:12px; font-size:14px;">
+
+    <label style="display:block; font-size:12px; color:#a1a1aa; margin-bottom:4px;">🛠️ समस्या या नया बदलाव लिखें (जैसे: Pinterest 8K Studio स्क्रोल ठीक करें):</label>
+    <textarea id="aiUpdatePrompt" rows="4" placeholder="यहाँ लिखें कि वेबसाइट में क्या ठीक करना है या क्या नया जोड़ना है..." style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; border:1px solid #3f3f46; background:#09090b; color:#fff; margin-bottom:14px; font-size:14px; resize:vertical;"></textarea>
+
+    <button id="runAutoUpdateBtn" onclick="runAutoUpdateTeam()" style="width:100%; padding:12px; border:none; border-radius:10px; background:linear-gradient(135deg,#7c3aed,#ec4899); color:#fff; font-weight:bold; font-size:15px; cursor:pointer;">🚀 AI से कोड लिखवाएं और Live अपडेट करें</button>
+
+    <div id="autoUpdateStatus" style="margin-top:14px; font-size:13px; color:#38bdf8; background:#09090b; padding:10px; border-radius:8px; border:1px solid #27272a; display:none; white-space:pre-wrap;"></div>
+  </div>
+</div>
+<script>
+(function() {
+  // पुराना सेव किया हुआ GitHub Token लोड करें
+  const savedToken = localStorage.getItem('cloudgpt_gh_token');
+  if (savedToken && document.getElementById('ghAdminToken')) {
+    document.getElementById('ghAdminToken').value = savedToken;
+  }
+
+  // लोगो या हेडिंग पर 5 बार टैप करने का डिटेक्टर
+  let tapCount = 0;
+  let tapTimer = null;
+
+  document.addEventListener('click', function(e) {
+    const text = (e.target.innerText || '').trim();
+    if (text === '✳' || text.includes('CloudGPT Pro AI')) {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 2000);
+
+      if (tapCount >= 5) {
+        tapCount = 0;
+        const pass = prompt('🔒 Admin पासवर्ड डालें:');
+        if (pass === 'CLOUDPRO99') {
+          document.getElementById('secretAutoUpdateModal').style.display = 'block';
+        } else if (pass !== null) {
+          alert('❌ गलत पासवर्ड!');
+        }
+      }
+    }
+  });
+})();
+
+async function runAutoUpdateTeam() {
+  const token = document.getElementById('ghAdminToken').value.trim();
+  const userRequest = document.getElementById('aiUpdatePrompt').value.trim();
+  const statusBox = document.getElementById('autoUpdateStatus');
+  const btn = document.getElementById('runAutoUpdateBtn');
+
+  if (!token || !userRequest) {
+    alert('कृपया GitHub Token और अपनी समस्या दोनों भरें!');
+    return;
+  }
+
+  localStorage.setItem('cloudgpt_gh_token', token);
+  statusBox.style.display = 'block';
+  statusBox.style.color = '#38bdf8';
+  btn.disabled = true;
+
+  const owner = 'ashokmegwanshiashokmegwanshi-cell';
+  const repo = 'cloudgpt-pro-ai';
+  const path = 'index.html';
+  const apiUrl = 'https://github.com' + owner + '/' + repo + '/contents/' + path;
+
+  try {
+    // स्टेप 1: GitHub से वर्तमान index.html फ़ाइल लाएं
+    statusBox.innerText = '⏳ 1/3: GitHub से वर्तमान index.html पढ़ी जा रही है...';
+    const fileRes = await fetch(apiUrl, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+    });
+    if (!fileRes.ok) throw new Error('GitHub फ़ाइल नहीं मिली। अपना Token जांचें।');
+    const fileData = await fileRes.json();
+    const currentHtml = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ''))));
+
+    // स्टेप 2: OpenRouter AI से कोड अपडेट करवाएं
+    statusBox.innerText = '🤖 2/3: AI Team कोड में सुधार कर रही है...';
+    const openRouterKey = localStorage.getItem('openrouter_api_key') || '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';
+    
+    const aiRes = await fetch('https://openrouter.ai', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openRouterKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'openrouter/free',
+        messages: [
+          {
+            role: 'system',
+            content: 'You are an expert web developer. Update the given index.html code according to the user request. Return ONLY the complete, valid updated HTML code without any markdown code blocks (no ```html), explanations, or extra text.'
+          },
+          {
+            role: 'user',
+            content: `User Request: ${userRequest}\n\nCurrent index.html:\n${currentHtml}`
+          }
+        ]
+      })
+    });
+
+    const aiData = await aiRes.json();
+    let updatedHtml = aiData.choices?.[0]?.message?.content || '';
+    updatedHtml = updatedHtml.replace(/^```html\s*/i, '').replace(/```\s*$/i, '').trim();
+
+    if (!updatedHtml.includes('</html>')) {
+      throw new Error('AI ने अधूरा कोड दिया है। कृपया दोबारा प्रयास करें या छोटा बदलाव लिखें।');
+    }
+
+    // स्टेप 3: नया कोड वापस GitHub पर पुश करें
+    statusBox.innerText = '🚀 3/3: अपडेटेड कोड GitHub और Vercel पर लाइव किया जा रहा है...';
+    const encodedContent = btoa(unescape(encodeURIComponent(updatedHtml)));
+
+    const updateRes = await fetch(apiUrl, {
+      method: 'PUT',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: `AI Auto-Update: ${userRequest.slice(0, 50)}`,
+        content: encodedContent,
+        sha: fileData.sha
+      })
+    });
+
+    if (!updateRes.ok) throw new Error('GitHub पर सेव करने में त्रुटि हुई। Token में "repo" परमिशन जांचें।');
+
+    statusBox.style.color = '#4ade80';
+    statusBox.innerText = '✅ सफलता! कोड GitHub पर अपडेट हो गया है। Vercel अगले 30-45 सेकंड में वेबसाइट को लाइव अपडेट कर देगा।';
+  } catch (err) {
+    statusBox.style.color = '#f87171';
+    statusBox.innerText = '❌ त्रुटि: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
   </body>
 </html>
