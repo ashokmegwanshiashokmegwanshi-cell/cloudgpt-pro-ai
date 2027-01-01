@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="गली दौड़ 3D, a Hindi cartoon-style 3D endless runner game in the browser. Switch lanes, jump over stones, dodge carts and collect coins while the speed keeps increasing. Works with touch, swipe, mouse or keyboard.">
+<title>गली दौड़ 3D</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Noto Sans Devanagari",sans-serif;color:#3e2723;background:#9fe2ff;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);display:flex;justify-content:space-between;padding:12px 16px;font-weight:800;font-size:18px;pointer-events:none;color:#fff;text-shadow:0 2px 0 #2b1a10,0 0 6px rgba(0,0,0,.25)}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;box-sizing:border-box;background:rgba(255,250,235,.7);backdrop-filter:blur(4px)}
+#menu h1{margin:0;font-size:36px;color:#e64a19;text-shadow:0 3px 0 #2b1a10}
+#menu p{margin:0;font-size:17px;line-height:1.7;max-width:440px}
+button{font:inherit;font-weight:800;font-size:20px;padding:12px 32px;border:3px solid #2b1a10;border-radius:16px;background:#ffb300;color:#2b1a10;box-shadow:0 5px 0 #2b1a10;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #2b1a10}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="hud">
+  <span>स्कोर: <b id="score">0</b></span>
+  <span>🪙 <b id="coins">0</b></span>
+  <span>रिकॉर्ड: <b id="best">0</b></span>
+</div>
+<div id="menu">
+  <h1 id="title">🏃 गली दौड़ 3D</h1>
+  <p id="msg">जितना दूर दौड़ोगे, उतना स्कोर बढ़ेगा।<br>🪙 सिक्के उठाओ, 🛒 ठेले से बचो, 🪨 पत्थर पर कूदो।<br>नियंत्रण: ← → लेन बदलो, ↑ या Space कूदो।<br>फ़ोन पर: बाएँ/दाएँ स्वाइप करो, ऊपर स्वाइप या टैप करो कूदने के लिए।</p>
+  <button id="start">दौड़ शुरू करो</button>
+</div>
+
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const el = {
+    score: $('score'), coins: $('coins'), best: $('best'),
+    menu: $('menu'), title: $('title'), msg: $('msg'), start: $('start')
+  };
+
+  // ---------- Renderer, scene, camera ----------
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  document.body.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x9fe2ff);
+  scene.fog = new THREE.Fog(0x9fe2ff, 28, 75);
+
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.1));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+  sun.position.set(3, 8, 4);
+  scene.add(sun);
+
+  function resize() {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---------- Cartoon helpers (toon shading + ink outline) ----------
+  // 3-step light ramp gives flat, cel-shaded bands
+  const rampTex = new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.LuminanceFormat);
+  rampTex.minFilter = THREE.NearestFilter;
+  rampTex.magFilter = THREE.NearestFilter;
+  rampTex.needsUpdate = true;
+
+  const inkMat = new THREE.MeshBasicMaterial({ color: 0x2b1a10, side: THREE.BackSide });
+  const matCache = {};
+
+  function toonMat(color, emissive) {
+    const key = color + ':' + (emissive || 0);
+    if (!matCache[key]) {
+      matCache[key] = new THREE.MeshToonMaterial({
+        color, gradientMap: rampTex, emissive: emissive || 0x000000
+      });
+    }
+    return matCache[key];
+  }
+
+  // A mesh with a thick dark outline drawn by a slightly larger back-face copy
+  function toonMesh(geo, color, emissive) {
+    const m = new THREE.Mesh(geo, toonMat(color, emissive));
+    const ink = new THREE.Mesh(geo, inkMat);
+    ink.scale.setScalar(1.07);
+    m.add(ink);
+    return m;
+  }
+
+  function pivot(x, y, z) {
+    const p = new THREE.Group();
+    p.position.set(x, y, z);
+    return p;
+  }
+
+  // ---------- World ----------
+  const LANES = [-2.2, 0, 2.2];
+  const ROAD_LEN = 120;
+
+  const grass = new THREE.Mesh(
+    new THREE.PlaneGeometry(200, 300),
+    new THREE.MeshToonMaterial({ color: 0x8bd46e, gradientMap: rampTex })
+  );
+  grass.rotation.x = -Math.PI / 2;
+  grass.position.set(0, -0.01, -100);
+  scene.add(grass);
+
+  const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 300),
+    new THREE.MeshToonMaterial({ color: 0x6b6b80, gradientMap: rampTex })
+  );
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(0, 0, -100);
+  scene.add(road);
+
+  // Curbs on both road edges
+  for (const cx of [-3.6, 3.6]) {
+    const curb = toonMesh(new THREE.BoxGeometry(0.3, 0.2, 300), 0xffffff);
+    curb.position.set(cx, 0.1, -100);
+    scene.add(curb);
+  }
+
+  const dashes = [];
+  const dashGeo = new THREE.BoxGeometry(0.15, 0.02, 2);
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  for (const lx of [-1.1, 1.1]) {
+    for (let i = 0; i < 30; i++) {
+      const d = new THREE.Mesh(dashGeo, dashMat);
+      d.position.set(lx, 0.01, -i * 4);
+      scene.add(d);
+      dashes.push(d);
+    }
+  }
+
+  // Shared geometries
+  const G = {
+    torso: new THREE.SphereGeometry(0.42, 20, 16),
+    head: new THREE.SphereGeometry(0.42, 20, 16),
+    eye: new THREE.SphereGeometry(0.075, 10, 8),
+    cap: new THREE.CylinderGeometry(0.44, 0.44, 0.12, 20),
+    leg: new THREE.CylinderGeometry(0.14, 0.12, 0.7, 12),
+    arm: new THREE.CylinderGeometry(0.11, 0.1, 0.6, 12),
+    shoe: new THREE.SphereGeometry(0.17, 14, 10),
+    thelaBody: new THREE.BoxGeometry(1.6, 1.2, 1.4),
+    thelaCloth: new THREE.BoxGeometry(1.8, 0.15, 1.6),
+    wheel: new THREE.CylinderGeometry(0.3, 0.3, 0.15, 18),
+    rock: new THREE.DodecahedronGeometry(0.75, 0),
+    coin: new THREE.CylinderGeometry(0.32, 0.32, 0.1, 24),
+    trunk: new THREE.CylinderGeometry(0.15, 0.2, 1.2, 10),
+    leafBig: new THREE.SphereGeometry(0.95, 16, 12),
+    leafSmall: new THREE.SphereGeometry(0.7, 16, 12)
+  };
+
+  // Player: round cartoon kid with a big head
+  function buildPlayer() {
+    const g = new THREE.Group();
+
+    const torso = toonMesh(G.torso, 0xff7043);
+    torso.scale.set(1, 1.1, 0.85);
+    torso.position.y = 1.0;
+
+    const head = toonMesh(G.head, 0xffd7a8);
+    head.position.y = 1.75;
+    for (const s of [-1, 1]) {
+      const eye = toonMesh(G.eye, 0x222222);
+      eye.position.set(s * 0.16, 0.04, 0.38);
+      head.add(eye);
+    }
+    const cap = toonMesh(G.cap, 0xd32f2f);
+    cap.position.set(0, 0.38, 0);
+    head.add(cap);
+
+    const armL = pivot(-0.52, 1.45, 0);
+    const armR = pivot(0.52, 1.45, 0);
+    armL.add(toonMesh(G.arm, 0xff7043).translateY(-0.3));
+    armR.add(toonMesh(G.arm, 0xff7043).translateY(-0.3));
+
+    const legL = pivot(-0.2, 0.7, 0);
+    const legR = pivot(0.2, 0.7, 0);
+    for (const lg of [legL, legR]) {
+      lg.add(toonMesh(G.leg, 0x3949ab).translateY(-0.35));
+      const shoe = toonMesh(G.shoe, 0x4e342e);
+      shoe.scale.set(1, 0.7, 1.4);
+      shoe.position.set(0, -0.72, 0.08);
+      lg.add(shoe);
+    }
+
+    g.add(torso, head, armL, armR, legL, legR);
+    return { g, legL, legR, armL, armR };
+  }
+
+  const player = buildPlayer();
+  scene.add(player.g);
+
+  // Objects
+  function buildThela() {
+    const g = new THREE.Group();
+    const body = toonMesh(G.thelaBody, 0xff9f43);
+    body.position.y = 1.0;
+    const cloth = toonMesh(G.thelaCloth, 0xe53935);
+    cloth.position.y = 1.7;
+    g.add(body, cloth);
+    for (const x of [-0.85, 0.85]) {
+      const w = toonMesh(G.wheel, 0x3e2723);
+      w.rotation.z = Math.PI / 2;
+      w.position.set(x, 0.3, 0);
+      g.add(w);
+    }
+    return g;
+  }
+
+  function buildRock() {
+    const r = toonMesh(G.rock, 0xa1a1a1);
+    r.scale.set(1, 0.7, 1);
+    r.position.y = 0.5;
+    const g = new THREE.Group();
+    g.add(r);
+    return g;
+  }
+
+  function buildCoin() {
+    const c = toonMesh(G.coin, 0xffd54f, 0x7a5a00);
+    c.rotation.x = Math.PI / 2;
+    c.position.y = 0.9;
+    const g = new THREE.Group();
+    g.add(c);
+    return g;
+  }
+
+  function buildTree() {
+    const g = new THREE.Group();
+    const trunk = toonMesh(G.trunk, 0x8d6e63);
+    trunk.position.y = 0.6;
+    const l1 = toonMesh(G.leafBig, 0x5cb85c);
+    l1.position.y = 2.0;
+    const l2 = toonMesh(G.leafSmall, 0x7cd17c);
+    l2.position.y = 2.8;
+    g.add(trunk, l1, l2);
+    return g;
+  }
+
+  function makeObject(kind) {
+    let g;
+    if (kind === 'thela') g = buildThela();
+    else if (kind === 'rock') g = buildRock();
+    else if (kind === 'coin') g = buildCoin();
+    else g = buildTree();
+    scene.add(g);
+    return g;
+  }
+
+  // ---------- State ----------
+  const state = {
+    running: false, dist: 0, coins: 0, best: 0,
+    speed: 14, lane: 1, px: LANES[1],
+    py: 0, vy: 0, onGround: true,
+    objs: [], sinceSpawn: 0, gap: 10, t: 0
+  };
+
+  function clearObjects() {
+    for (const o of state.objs) scene.remove(o.mesh);
+    state.objs = [];
+  }
+
+  function reset() {
+    clearObjects();
+    state.dist = 0;
+    state.coins = 0;
+    state.speed = 14;
+    state.lane = 1;
+    state.px = LANES[1];
+    state.py = 0;
+    state.vy = 0;
+    state.onGround = true;
+    state.sinceSpawn = 0;
+    state.gap = 10;
+    state.t = 0;
+    state.running = true;
+    updateHud();
+  }
+
+  function score() {
+    return Math.floor(state.dist) + state.coins * 10;
+  }
+
+  function updateHud() {
+    el.score.textContent = score();
+    el.coins.textContent = state.coins;
+    el.best.textContent = state.best;
+  }
+
+  function endGame() {
+    state.running = false;
+    window.CrazyGames?.SDK?.game?.gameplayStop?.();
+    state.best = Math.max(state.best, score());
+    updateHud();
+    el.title.textContent = 'गिर गए!';
+    el.msg.textContent = `आपका स्कोर: ${score()}\nसिक्के: ${state.coins}\nरिकॉर्ड: ${state.best}`;
+    el.start.textContent = 'फिर से दौड़ो';
+    el.menu.classList.remove('hidden');
+  }
+
+  function spawnPattern() {
+    const lane = Math.floor(Math.random() * 3);
+    const roll = Math.random();
+    if (roll < 0.4) {
+      addObj('thela', lane, -ROAD_LEN / 2);
+    } else if (roll < 0.7) {
+      addObj('rock', lane, -ROAD_LEN / 2);
+    } else {
+      const cl = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
+      for (let i = 0; i < 5; i++) addObj('coin', cl, -ROAD_LEN / 2 - i * 1.6);
+    }
+  }
+
+  function addObj(kind, lane, z) {
+    const mesh = makeObject(kind);
+    mesh.position.set(LANES[lane], 0, z);
+    state.objs.push({ kind, lane, mesh, taken: false });
+  }
+
+  function addDecor() {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const mesh = makeObject('tree');
+    mesh.position.set(side * (5.5 + Math.random() * 3), 0, -ROAD_LEN / 2);
+    state.objs.push({ kind: 'tree', lane: -1, mesh, taken: false });
+  }
+
+  function die() {
+    endGame();
+  }
+
+  function jump() {
+    if (state.running && state.onGround) {
+      state.vy = 8.5;
+      state.onGround = false;
+    }
+  }
+
+  function changeLane(d) {
+    if (!state.running) return;
+    state.lane = Math.max(0, Math.min(2, state.lane + d));
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    state.t += dt;
+    state.speed = Math.min(32, 14 + state.dist / 250);
+    state.dist += state.speed * dt;
+
+    // Player movement and jump
+    state.px += (LANES[state.lane] - state.px) * Math.min(1, dt * 14);
+    state.vy -= 24 * dt;
+    state.py += state.vy * dt;
+    if (state.py <= 0) {
+      state.py = 0;
+      state.vy = 0;
+      state.onGround = true;
+    }
+    player.g.position.set(state.px, state.py, 0);
+
+    // Cartoon run cycle: legs swing, arms swing opposite; arms go up in the air
+    const swing = state.onGround ? Math.sin(state.t * 18) * 0.7 : 0.4;
+    player.legL.rotation.x = swing;
+    player.legR.rotation.x = -swing;
+    if (state.onGround) {
+      player.armL.rotation.x = -swing * 0.8;
+      player.armR.rotation.x = swing * 0.8;
+    } else {
+      player.armL.rotation.x = -2.2;
+      player.armR.rotation.x = -2.2;
+    }
+
+    // Scrolling road dashes
+    for (const d of dashes) {
+      d.position.z += state.speed * dt;
+      if (d.position.z > 4) d.position.z -= ROAD_LEN;
+    }
+
+    // Distance-based spawning keeps spacing consistent
+    state.sinceSpawn += state.speed * dt;
+    if (state.sinceSpawn >= state.gap) {
+      state.sinceSpawn = 0;
+      spawnPattern();
+      state.gap = Math.max(6, 11 - state.dist / 400) * (0.8 + Math.random() * 0.4);
+    }
+    if (Math.random() < 0.02) addDecor();
+
+    // Objects and collisions
+    for (let i = state.objs.length - 1; i >= 0; i--) {
+      const o = state.objs[i];
+      o.mesh.position.z += state.speed * dt;
+      const dz = Math.abs(o.mesh.position.z);
+
+      if (o.kind === 'coin') {
+        o.mesh.rotation.y += dt * 4;
+        if (!o.taken && o.lane === state.lane && dz < 0.9 && state.py < 2.5) {
+          o.taken = true;
+          state.coins += 1;
+          scene.remove(o.mesh);
+          state.objs.splice(i, 1);
+          continue;
+        }
+      } else if (o.kind === 'thela') {
+        if (o.lane === state.lane && dz < 1.2) return die();
+      } else if (o.kind === 'rock') {
+        if (o.lane === state.lane && dz < 1.2 && state.py < 1.0) return die();
+      }
+
+      if (o.mesh.position.z > 8) {
+        scene.remove(o.mesh);
+        state.objs.splice(i, 1);
+      }
+    }
+
+    // Camera follows smoothly
+    camera.position.x += ((state.px * 0.5) - camera.position.x) * Math.min(1, dt * 5);
+    camera.position.set(camera.position.x, 4.2, 7);
+    camera.lookAt(state.px * 0.5, 1.2, -6);
+
+    updateHud();
+  }
+
+  let last = 0;
+  function frame(ts) {
+    const dt = Math.min((ts - last) / 1000 || 0, 0.05);
+    last = ts;
+    if (state.running) update(dt);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- Controls ----------
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { changeLane(-1); e.preventDefault(); }
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { changeLane(1); e.preventDefault(); }
+    else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') { jump(); e.preventDefault(); }
+  });
+
+  let sx = 0, sy = 0;
+  renderer.domElement.addEventListener('pointerdown', e => {
+    sx = e.clientX;
+    sy = e.clientY;
+  });
+  renderer.domElement.addEventListener('pointerup', e => {
+    const dx = e.clientX - sx;
+    const dy = e.clientY - sy;
+    if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) {
+      changeLane(dx > 0 ? 1 : -1);
+    } else if (dy < -30 || (Math.abs(dx) < 30 && Math.abs(dy) < 30)) {
+      jump();
+    }
+  });
+
+  el.start.addEventListener('click', () => {
+    el.menu.classList.add('hidden');
+    reset();
+    window.CrazyGames?.SDK?.game?.gameplayStart?.();
+  });
+
+  // Initial placement, then start render loop
+  camera.position.set(0, 4.2, 7);
+  camera.lookAt(0, 1.2, -6);
+  player.g.position.set(LANES[1], 0, 0);
+  requestAnimationFrame(ts => { last = ts; frame(ts); });
+})();
+</script>
+</body>
+</html>
