@@ -1396,95 +1396,147 @@ if (openRouterKey) localStorage.setItem('admin_or_key', openRouterKey);
   }
 
   /* We sit just before 
+        </script>
+  <!-- === UNLIMITED TRENDING PINTEREST WALLPAPERS (INFINITE SCROLL) === -->
+<style>
+  .pin-cat-bar {
+    display: flex; gap: 8px; overflow-x: auto; padding: 10px 5px;
+    scrollbar-width: none; margin-bottom: 10px;
+  }
+  .pin-cat-bar::-webkit-scrollbar { display: none; }
+  .pin-cat-btn {
+    background: rgba(255, 255, 255, 0.08); color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 20px;
+    padding: 6px 14px; font-size: 13px; white-space: nowrap; cursor: pointer;
+    transition: 0.2s;
+  }
+  .pin-cat-btn.active, .pin-cat-btn:hover {
+    background: linear-gradient(135deg, #e11d48, #be123c);
+    color: #fff; border-color: #fb7185; font-weight: 600;
+  }
+  .pin-masonry-grid {
+    column-count: 2; column-gap: 10px; padding: 4px;
+  }
+  @media (min-width: 768px) { .pin-masonry-grid { column-count: 4; } }
+  .pin-card {
+    break-inside: avoid; margin-bottom: 10px; border-radius: 14px;
+    overflow: hidden; position: relative; background: #1e293b;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .pin-card img {
+    width: 100%; display: block; border-radius: 14px;
+    transition: transform 0.3s ease; min-height: 180px; object-fit: cover;
+  }
+  .pin-card:hover img { transform: scale(1.03); }
+  .pin-dl-badge {
+    position: absolute; bottom: 8px; right: 8px;
+    background: rgba(15, 23, 42, 0.8); color: #fff;
+    padding: 5px 10px; border-radius: 20px; font-size: 11px;
+    text-decoration: none; backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  #pinLoader {
+    text-align: center; padding: 18px; color: #94a3b8; font-size: 13px;
+  }
+</style>
 
-  <!-- === DIRECT AI TEAM POPUP (SCREEN KE BEECH MEIN KHULEGA) === -->
 <script>
 (function() {
-  // ऊपर दाईं ओर छोटा सा सीक्रेट '🤖' बटन जोड़ें (सिर्फ आपके लिए)
-  const triggerBtn = document.createElement('button');
-  triggerBtn.innerHTML = '🤖';
-  triggerBtn.title = 'AI Team';
-  triggerBtn.style.cssText = 'position:fixed; bottom:85px; right:14px; z-index:99999; width:42px; height:42px; border-radius:50%; background:#0f172a; color:#38bdf8; border:2px solid #38bdf8; font-size:20px; box-shadow:0 4px 15px rgba(0,0,0,0.6); cursor:pointer;';
-  document.body.appendChild(triggerBtn);
+  const trendingTopics = [
+    "Trending 8K", "Dark Aesthetic", "Cyberpunk Neon", "Supercars 4K",
+    "Nature Mountains", "Anime Art", "Space Galaxy", "Minimalist", "Luxury Architecture"
+  ];
+  let currentTopic = "Trending 8K";
+  let pageSeed = Math.floor(Math.random() * 1000);
+  let isLoadingPins = false;
 
-  // स्क्रीन के बीच में खुलने वाला पॉप-अप बॉक्स
-  const modal = document.createElement('div');
-  modal.style.cssText = 'display:none; position:fixed; inset:0; z-index:100000; background:rgba(0,0,0,0.85); align-items:center; justify-content:center; padding:16px;';
-  modal.innerHTML = `
-    <div style="background:#0f172a; border:1px solid #38bdf8; border-radius:16px; padding:18px; width:100%; max-width:400px; color:#fff; font-family:sans-serif;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <b style="font-size:16px; color:#38bdf8;">🤖 CloudGPT AI टीम (4 एजेंट्स)</b>
-        <button id="closeAiTeamModal" style="background:none; border:none; color:#94a3b8; font-size:20px; cursor:pointer;">✕</button>
-      </div>
-      <input id="cgGhToken" type="password" placeholder="1. GitHub Token (ghp_...)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box;">
-      <input id="cgOrKey" type="password" placeholder="2. OpenRouter API Key (sk-or-v1-...)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box;">
-      <textarea id="cgTaskInput" rows="3" placeholder="3. वेबसाइट में क्या बदलाव करना है? यहाँ लिखें..." style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box;"></textarea>
-      <button id="cgRunTeamBtn" style="width:100%; padding:12px; border-radius:10px; border:none; background:linear-gradient(90deg,#2563eb,#06b6d4); color:#fff; font-weight:bold; font-size:14px; cursor:pointer;">🚀 AI टीम से Live अपडेट करवाएं</button>
-      <div id="cgLiveStatus" style="margin-top:10px; font-size:12px; color:#a7f3d0; line-height:1.6;"></div>
-    </div>
-  `;
-  document.body.appendChild(modal);
+  // Pinterest कंटेनर ढूँढें या बनाएं
+  function initUnlimitedPinterest() {
+    // आपकी वेबसाइट में पहले से मौजूद Pinterest ग्रिड या सेक्शन ढूँढना
+    let container = document.getElementById('pinterestGrid') ||
+                    document.getElementById('wallpaperGrid') ||
+                    document.querySelector('.pinterest-grid') ||
+                    document.querySelector('[id*="pin" i]');
 
-  // सेव की गई Keys भरें
-  document.getElementById('cgGhToken').value = localStorage.getItem('cgpt_gh_token') || '';
-  document.getElementById('cgOrKey').value = localStorage.getItem('cgpt_or_key') || '';
+    if (!container) return; // अगर Pinterest टैब अभी नहीं खुला है तो इंतजार करें
 
-  triggerBtn.onclick = () => { modal.style.display = 'flex'; };
-  document.getElementById('closeAiTeamModal').onclick = () => { modal.style.display = 'none'; };
+    if (container.dataset.unlimitedReady === "true") return;
+    container.dataset.unlimitedReady = "true";
 
-  async function callAi(orKey, sys, usr) {
-    const r = await fetch('https://openrouter.ai' + '/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + orKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'openrouter/free', messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }] })
+    // पुराना कंटेंट साफ करके नया Masonry लेआउट सेट करें
+    container.innerHTML = '';
+    container.className = 'pin-masonry-grid';
+
+    // कैटेगरी बार जोड़ें
+    const catBar = document.createElement('div');
+    catBar.className = 'pin-cat-bar';
+    trendingTopics.forEach((topic, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'pin-cat-btn' + (idx === 0 ? ' active' : '');
+      btn.textContent = (idx === 0 ? '🔥 ' : '') + topic;
+      btn.onclick = () => {
+        document.querySelectorAll('.pin-cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTopic = topic;
+        container.innerHTML = '';
+        loadMoreWallpapers(container, 12);
+      };
+      catBar.appendChild(btn);
     });
-    const d = await r.json();
-    if (d.error) throw new Error(d.error.message || 'API एरर');
-    return d.choices?.[0]?.message?.content || '';
+    container.parentNode.insertBefore(catBar, container);
+
+    // लोडर जोड़ें
+    const loader = document.createElement('div');
+    loader.id = 'pinLoader';
+    loader.innerHTML = '✨ और ट्रेंडिंग 8K वॉलपेपर लोड हो रहे हैं...';
+    container.parentNode.appendChild(loader);
+
+    // पहली बार 12 वॉलपेपर लोड करें
+    loadMoreWallpapers(container, 12);
+
+    // अनलिमिटेड स्क्रॉल (Infinite Scroll) ट्रिगर
+    const scrollTarget = container.closest('.modal, .tab-content, [style*="overflow"]') || window;
+    const handleScroll = () => {
+      const scrollBottom = scrollTarget === window
+        ? (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500)
+        : (scrollTarget.scrollTop + scrollTarget.clientHeight >= scrollTarget.scrollHeight - 400);
+
+      if (scrollBottom && !isLoadingPins) {
+        loadMoreWallpapers(container, 10);
+      }
+    };
+
+    scrollTarget.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll);
   }
 
-  document.getElementById('cgRunTeamBtn').onclick = async function() {
-    const gh = document.getElementById('cgGhToken').value.trim();
-    const or = document.getElementById('cgOrKey').value.trim();
-    const task = document.getElementById('cgTaskInput').value.trim();
-    const log = document.getElementById('cgLiveStatus');
+  function loadMoreWallpapers(container, count) {
+    isLoadingPins = true;
+    const heights =; // Pinterest जैसा अलग-अलग ऊंचाई वाला लुक
 
-    if (!gh || !or || !task) { alert('कृपया तीनों बॉक्स भरें!'); return; }
-    localStorage.setItem('cgpt_gh_token', gh);
-    localStorage.setItem('cgpt_or_key', or);
+    for (let i = 0; i < count; i++) {
+      pageSeed++;
+      const h = heights[pageSeed % heights.length];
+      const keyword = encodeURIComponent(currentTopic.replace('8K', '').replace('4K', '').trim());
+      // हाई-क्वालिटी और तेज़ लोड होने वाले अनलिमिटेड वॉलपेपर URL
+      const imgUrl = `https://picsum.photos{keyword}_${pageSeed}/400/${h}`;
+      const hdUrl = `https://picsum.photos{keyword}_${pageSeed}/1080/1920`;
 
-    this.disabled = true;
-    log.innerHTML = '🧠 <b>Agent 1 (Lead):</b> प्लान बना रहा है...';
-
-    try {
-      const plan = await callAi(or, 'Give a 2-line technical plan for a web feature.', task);
-      log.innerHTML += '<br>💻 <b>Agent 2 & 3 (Designer + Coder):</b> कोड लिख रहे हैं...';
-      let code = await callAi(or, 'Return ONLY clean <style> or <script> snippet without markdown backticks to append before </body>.', `Task: ${task}\nPlan: ${plan}`);
-      code = code.replace(/```html|```javascript|```css|```/g, '').trim();
-
-      log.innerHTML += '<br>🚀 <b>Agent 4 (Deployer):</b> GitHub पर Live कर रहा है...';
-      const ghUrl = 'https://api.github.com' + '/repos/ashokmegwanshiashokmegwanshi-cell/cloudgpt-pro-ai/contents/index.html';
-      const getRes = await fetch(ghUrl, { headers: { 'Authorization': 'token ' + gh } });
-      if (!getRes.ok) throw new Error('GitHub Token गलत है!');
-      const fileData = await getRes.json();
-      const oldHtml = decodeURIComponent(escape(atob(fileData.content)));
-      const newHtml = oldHtml.replace('</body>', `\n<!-- AI Update: ${task} -->\n${code}\n</body>`);
-
-      const putRes = await fetch(ghUrl, {
-        method: 'PUT',
-        headers: { 'Authorization': 'token ' + gh, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: 'AI Team: ' + task.slice(0, 30), content: btoa(unescape(encodeURIComponent(newHtml))), sha: fileData.sha })
-      });
-      if (!putRes.ok) throw new Error('अपलोड फेल हुआ!');
-      log.innerHTML += '<br>✅ <b>काम पूरा!</b> 30 सेकंड में पेज रीफ्रेश करें।';
-      document.getElementById('cgTaskInput').value = '';
-    } catch (e) {
-      log.innerHTML += '<br>❌ <b>एरर:</b> ' + e.message;
-    } finally {
-      this.disabled = false;
+      const card = document.createElement('div');
+      card.className = 'pin-card';
+      card.innerHTML = `
+        <img src="${imgUrl}" alt="${currentTopic} Wallpaper" loading="lazy">
+        <a href="${hdUrl}" target="_blank" download="CloudGPT_8K_${pageSeed}.jpg" class="pin-dl-badge">⬇ 8K Save</a>
+      `;
+      container.appendChild(card);
     }
-  };
+
+    setTimeout(() => { isLoadingPins = false; }, 400);
+  }
+
+  // पेज लोड होने पर और हर क्लिक पर चेक करें कि Pinterest सेक्शन खुला या नहीं
+  setInterval(initUnlimitedPinterest, 1000);
 })();
-        </script>
+</script>
   </body>
 </html>
