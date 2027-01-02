@@ -1307,42 +1307,7 @@ if (openRouterKey) localStorage.setItem('admin_or_key', openRouterKey);
 <style>.button-bar {display:none !important;}</style><script>let tapCount=0;function showCloudGPTPopup(){window.open('https://cloudgpt.ai','_blank');}document.querySelectorAll('.star, .logo').forEach(el=>el.addEventListener('click',()=>{tapCount++;if(tapCount>=5){showCloudGPTPopup();tapCount=0;}}));</script>
 
 <!-- AI Update: 1. सबसे नीचे </body> से पहले जो raw JavaScript कोड टेक्स्ट की तरह स्क्रीन पर दिख रहा है (जिसमें codeSnippet.replace लिखा है), उसे तुरंत छिपाएं या साफ़ करें ताकि स्क्रीन पर कोई कोड लिखा न दिखे। 2. Pinterest 8K Studio में अनलिमिटेड वॉलपेपर और Infinite Scroll लगाएं: जब यूज़र नीचे स्क्रॉल करे तो हर बार 8 नए 9:16 8K वॉलपेपर (Pollinations AI से) अपने आप जुड़ते जाएं। -->
-<script>
-(function(){
-  // 1. छिपाएं/साफ करें स्क्रीन पर दिख रहा raw JS कोड जिसमें codeSnippet.replace हो
-  function removeCodeText(){
-    document.querySelectorAll('*').forEach(function(el){
-      if (el.textContent && el.textContent.includes('codeSnippet.replace')) {
-        el.remove();
-      }
-    });
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    var nodes = [], node;
-    while(node = walker.nextNode()){
-      if (node.textContent.includes('codeSnippet.replace')) nodes.push(node);
-    }
-    nodes.forEach(function(n){ if(n.parentNode) n.parentNode.removeChild(n); });
-  }
-  removeCodeText();
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', removeCodeText);
-  }
 
-  // 2. CSS इंजेक्ट करें (Pinterest 8K ग्रिड)
-  var css = '\
-    #p8k-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; padding: 14px; }\
-    #p8k-grid img { width: 100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 12px; display: block; background: #111; }\
-    #p8k-sentinel { height: 60px; }\
-  ';
-  var style = document.createElement('style');
-  style.textContent = css;
-  document.head.appendChild(style);
-
-  // 3. ग्रिड कंटेनर ढूंढें या बनाएं
-  var grid = document.querySelector('#p8k-grid, .wallpaper-grid, #grid, .gallery, .masonry, [id*="grid"], [class*="grid"]');
-  if (!grid) {
-    grid = document.createElement('div');
-    grid.id = 'p8k-grid';
     document.body.appendChild(grid);
   }
 
