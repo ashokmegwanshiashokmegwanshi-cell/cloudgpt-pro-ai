@@ -1417,7 +1417,7 @@ if (openRouterKey) localStorage.setItem('admin_or_key', openRouterKey);
       code = code.replace(/```html|```javascript|```css|```/g, '').trim();
 
       log.innerHTML += '<br>🚀 <b>Agent 4 (Deployer):</b> GitHub पर Live कर रहा है...';
-      const ghUrl = 'https://github.com' + '/repos/ashokmegwanshiashokmegwanshi-cell/cloudgpt-pro-ai/contents/index.html';
+      const ghUrl = 'https://api.github.com' + '/repos/ashokmegwanshiashokmegwanshi-cell/cloudgpt-pro-ai/contents/index.html';
       const getRes = await fetch(ghUrl, { headers: { 'Authorization': 'token ' + gh } });
       if (!getRes.ok) throw new Error('GitHub Token गलत है!');
       const fileData = await getRes.json();
