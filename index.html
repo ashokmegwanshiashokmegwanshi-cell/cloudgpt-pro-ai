@@ -1538,5 +1538,78 @@ if (openRouterKey) localStorage.setItem('admin_or_key', openRouterKey);
   setInterval(initUnlimitedPinterest, 1000);
 })();
 </script>
+  <!-- === AUTO WATERMARK ADD-ON FOR CLOUDGPT PRO AI === -->
+<script>
+(function() {
+  const WATERMARK_TEXT = "✦ CloudGPT Pro AI";
+
+  document.addEventListener('click', async function(e) {
+    const btn = e.target.closest('.pin-dl-badge');
+    if (!btn) return; // अगर किसी और चीज़ पर क्लिक हुआ है तो कुछ न करें
+
+    e.preventDefault();
+    const imgUrl = btn.getAttribute('href');
+    if (!imgUrl) return;
+
+    const oldText = btn.innerHTML;
+    btn.innerHTML = "⏳ Saving...";
+    btn.style.pointerEvents = "none";
+
+    try {
+      const res = await fetch(imgUrl, { mode: 'cors' });
+      const blob = await res.blob();
+      const bitmap = await createImageBitmap(blob);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext('2d');
+
+      // असली वॉलपेपर ड्रॉ करें
+      ctx.drawImage(bitmap, 0, 0);
+
+      // नीचे हल्की काली पट्टी (Gradient) ताकि नाम साफ दिखे
+      const gradH = Math.max(80, canvas.height * 0.08);
+      const grad = ctx.createLinearGradient(0, canvas.height - gradH, 0, canvas.height);
+      grad.addColorStop(0, "rgba(0, 0, 0, 0)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0.78)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, canvas.height - gradH, canvas.width, gradH);
+
+      // वाटरमार्क लिखें: CloudGPT Pro AI
+      const fontSize = Math.max(26, Math.floor(canvas.width * 0.032));
+      ctx.font = `bold ${fontSize}px sans-serif`;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+      ctx.shadowBlur = 6;
+      ctx.fillText(WATERMARK_TEXT, canvas.width - (fontSize * 0.8), canvas.height - (fontSize * 0.6));
+
+      // डाउनलोड करें
+      canvas.toBlob((finalBlob) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(finalBlob);
+        a.download = `CloudGPT_Pro_AI_${Date.now()}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+
+        btn.innerHTML = "✅ Saved!";
+        setTimeout(() => {
+          btn.innerHTML = oldText;
+          btn.style.pointerEvents = "auto";
+        }, 1500);
+      }, 'image/jpeg', 0.95);
+
+    } catch (err) {
+      window.open(imgUrl, '_blank');
+      btn.innerHTML = oldText;
+      btn.style.pointerEvents = "auto";
+    }
+  });
+})();
+</script>
   </body>
 </html>
