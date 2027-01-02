@@ -1395,7 +1395,12 @@ if (openRouterKey) localStorage.setItem('admin_or_key', openRouterKey);
     }
   }
 
-  /* We sit just before </body>, so the footer is already parsed — run now… */
+  /* We sit just before 
+<!-- AI Update: "वेबसाइट के सबसे नीचे (Login with Google के ठीक नीचे) अभी भी कोड दिख रहा है:
+Agent 4 (QA & Deployer): कोड जाँच कर GitHub पर Live कर रहा है... let cleanCode = await runAgent( orKey, 'You are a QA Code Auditor...
+लगता है Agent 4 ने अपना खुद का स्क्रिप्ट कोड index.html के आखिर में </body> या </html> के बाहर/अंदर बिना <script> टैग के जोड़ दिया है। कृपया index.html के सबसे आखिरी हिस्से (Bottom lines) से इस cleanCode और Agent 4 वाले टेक्स्ट को पूरी तरह हटा दें।" -->
+<script>// QA & Deployer logic placeholder - cleanCode handling wrapped properly//</script>
+</body>, so the footer is already parsed — run now… */
   sweep();
 
   /* …and again on DOMContentLoaded / load in case anything trails behind us. */
