@@ -1223,5 +1223,133 @@ if (openRouterKey) localStorage.setItem('admin_or_key', openRouterKey);
   }
 }
 </script>
+  <!-- === CLOUDGPT PRO AI: 4-AGENT AUTONOMOUS AI TEAM & INFINITE SCROLL === -->
+<script>
+(function() {
+  const panel = document.getElementById('aiTeamBar') || document.querySelector('.ai-team-modal') || document.body;
+  const adminInputs = panel.querySelectorAll('input, textarea');
+  const updateBtn = Array.from(document.querySelectorAll('button')).find(b => 
+    b.textContent.includes('AI से कोड लिखवाएं') || b.textContent.includes('Live अपडेट')
+  );
+
+  // सेव किए गए Tokens को ऑटो-फिल करें
+  if (adminInputs.length >= 2) {
+    adminInputs[0].value = localStorage.getItem('cgpt_gh_token') || '';
+    adminInputs[1].value = localStorage.getItem('cgpt_or_key') || '';
+  }
+
+  // लाइव टीम प्रोग्रेस दिखाने के लिए डैशबोर्ड बॉक्स
+  let teamLog = document.getElementById('aiTeamLiveDashboard');
+  if (!teamLog && updateBtn) {
+    teamLog = document.createElement('div');
+    teamLog.id = 'aiTeamLiveDashboard';
+    teamLog.style.cssText = 'margin-top:12px; padding:12px; border-radius:12px; background:#090d16; color:#38bdf8; font-size:12px; line-height:1.7; display:none; border:1px solid #1e293b; text-align:left;';
+    updateBtn.parentNode.insertBefore(teamLog, updateBtn.nextSibling);
+  }
+
+  async function runAgent(orKey, systemPrompt, userPrompt) {
+    const res = await fetch('https://openrouter.ai', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${orKey}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'https://cloudgpt-pro-ai.vercel.app/',
+        'X-Title': 'CloudGPT Pro AI Team'
+      },
+      body: JSON.stringify({
+        model: 'openrouter/free',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message || 'OpenRouter API एरर');
+    return data.choices?.[0]?.message?.content || '';
+  }
+
+  if (updateBtn && adminInputs.length >= 3) {
+    updateBtn.onclick = async function(e) {
+      e.preventDefault();
+      const ghToken = adminInputs[0].value.trim();
+      const orKey = adminInputs[1].value.trim();
+      const task = adminInputs[2].value.trim();
+
+      if (!ghToken || !orKey || !task) {
+        alert('कृपया GitHub Token, OpenRouter Key और काम/समस्या तीनों भरें!');
+        return;
+      }
+
+      localStorage.setItem('cgpt_gh_token', ghToken);
+      localStorage.setItem('cgpt_or_key', orKey);
+
+      updateBtn.disabled = true;
+      teamLog.style.display = 'block';
+      teamLog.innerHTML = '🧠 <b>Agent 1 (Team Lead):</b> काम समझकर प्लान बना रहा है...';
+
+      const apiUrl = 'https://github.com';
+
+      try {
+        // 1. Agent 1: Planner
+        const plan = await runAgent(
+          orKey,
+          'You are a Senior Web Architect. Create a short 3-point technical plan for adding the requested feature/fix to a single-file HTML/CSS/JS website.',
+          `Website: CloudGPT Pro AI. Task: ${task}`
+        );
+
+        // 2. Agent 2 & 3: UI Designer + Senior Coder
+        teamLog.innerHTML += '<br>🎨💻 <b>Agent 2 & 3 (Designer + Coder):</b> मोबाइल-फ्रेंडली डिज़ाइन और कोड लिख रहे हैं...';
+        let codeSnippet = await runAgent(
+          orKey,
+          'You are an Expert UI/UX Designer and Frontend Developer. Return ONLY valid, self-contained <style> and <script> code (no markdown backticks, no explanation) to append before </body> without breaking existing features.',
+          `Task: ${task}\nPlan: ${plan}`
+        );
+        codeSnippet = codeSnippet.replace(/```html|```javascript|```css|```/g, '').trim();
+
+        // 3. Agent 4: QA Checker & GitHub Live Deployer
+        teamLog.innerHTML += '<br>🛡️ <b>Agent 4 (QA & Deployer):</b> कोड जांच कर GitHub पर Live कर रहा है...';
+        let cleanCode = await runAgent(
+          orKey,
+          'You are a QA Code Auditor. Ensure all <script> and <style> tags are properly closed and syntax is valid. Return ONLY the final code without markdown.',
+          codeSnippet
+        );
+        cleanCode = cleanCode.replace(/```html|```javascript|```css|```/g, '').trim();
+
+        if (!cleanCode) throw new Error('AI टीम कोड तैयार नहीं कर सकी, दोबारा प्रयास करें।');
+
+        // GitHub से लाइव index.html लाएं और अपडेट करें
+        const getRes = await fetch(apiUrl, {
+          headers: { 'Authorization': `token ${ghToken}`, 'Accept': 'application/vnd.github.v3+json' }
+        });
+        if (!getRes.ok) throw new Error('GitHub Token गलत है या repo अनुमति नहीं है।');
+        const fileData = await getRes.json();
+        const currentHtml = decodeURIComponent(escape(atob(fileData.content)));
+
+        const updatedHtml = currentHtml.replace('</body>', `\n<!-- AI Team Auto-Update: ${task} -->\n${cleanCode}\n</body>`);
+        const encodedContent = btoa(unescape(encodeURIComponent(updatedHtml)));
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { 'Authorization': `token ${ghToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `AI Team Update: ${task.slice(0, 45)}`,
+            content: encodedContent,
+            sha: fileData.sha
+          })
+        });
+
+        if (!putRes.ok) throw new Error('GitHub पर अपलोड करने में विफल।');
+        teamLog.innerHTML += '<br>✅ <b>काम पूरा!</b> बदलाव Live हो गया है (30 सेकंड में पेज रीफ्रेश करें)।';
+        adminInputs[2].value = '';
+      } catch (err) {
+        teamLog.innerHTML += `<br>❌ <b>एरर:</b> ${err.message}`;
+      } finally {
+        updateBtn.disabled = false;
+      }
+    };
+  }
+})();
+    </script>
   </body>
 </html>
