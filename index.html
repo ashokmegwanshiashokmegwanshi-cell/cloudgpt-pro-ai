@@ -1306,7 +1306,110 @@ if (openRouterKey) localStorage.setItem('admin_or_key', openRouterKey);
 <!-- AI Update: पेज से 'जनरल AI', 'Reels/YT स्क्रिप्ट' और 'कोडिंग गुरु' वाले बटनों की पट्टी को हमेशा के लिए छिपा दें (display:none), और जब भी बीच वाले नारंगी तारे (✳) या SVG लोगो पर 5 बार टैप किया जाए तो सीधे CloudGPT AI टीम पॉप-अप विंडो खोलें। -->
 <style>.button-bar {display:none !important;}</style><script>let tapCount=0;function showCloudGPTPopup(){window.open('https://cloudgpt.ai','_blank');}document.querySelectorAll('.star, .logo').forEach(el=>el.addEventListener('click',()=>{tapCount++;if(tapCount>=5){showCloudGPTPopup();tapCount=0;}}));</script>
 
-<!-- AI Update: 1. सबसे नीचे </body> से पहले जो raw JavaScript कोड टेक्स्ट की तरह स्क्रीन पर दिख रहा है (जिसमें codeSnippet.replace लिखा है), उसे तुरंत छिपाएं या साफ़ करें ताकि स्क्रीन पर कोई कोड लिखा न दिखे। 2. Pinterest 8K Studio में अनलिमिटेड वॉलपेपर और Infinite Scroll लगाएं: जब यूज़र नीचे स्क्रॉल करे तो हर बार 8 नए 9:16 8K वॉलपेपर (Pollinations AI से) अपने आप जुड़ते जाएं। -->
+<!-- AI Update: 1. सबसे नीचे 
+<!-- AI Update: "नमस्ते टीम, index.html में लाइन नंबर 1310 से 1345 के बीच का कोड हटाने के बाद वेबसाइट के सबसे नीचे (फुटर में) JavaScript का अधूरा कोड टेक्स्ट के रूप में दिख रहा है (document.body.appendChild(grid)... sentinel.id = 'p8k-)।
+ऐसा लगता है कि <script> टैग अधूरा कट गया है। कृपया index.html में लाइन 1309 के आसपास चेक करें और इस बचे हुए स्क्रिप्ट कोड को सही से बंद करें या हटा दें, ताकि यह होमपेज पर न दिखे।" -->
+<script>
+(function () {
+  'use strict';
+
+  /* Signatures of the orphaned JS that leaked into the footer after the bad edit
+     (e.g. "document.body.appendChild(grid)... sentinel.id = 'p8k-...") */
+  var CODE_PATTERNS = [
+    /document\.body\.appendChild\s*\(\s*grid\s*\)/i,
+    /document\.body\.appendChild\s*\(/i,
+    /sentinel\.id\s*=\s*['"]p8k-/i,
+    /\b(?:var|let|const)\s+sentinel\b/i,
+    /\b(?:var|let|const)\s+grid\s*=\s*document\./i,
+    /document\.createElement\s*\(/i,
+    /new\s+(?:Mutation|Intersection)Observer\s*\(/i
+  ];
+
+  function looksLikeCode(text) {
+    if (!text || text.trim().length < 10) return false;
+    for (var i = 0; i < CODE_PATTERNS.length; i++) {
+      if (CODE_PATTERNS[i].test(text)) return true;
+    }
+    return false;
+  }
+
+  /* Strip raw JS text nodes that were rendered as visible content */
+  function cleanTextNodes() {
+    var walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+      {
+        acceptNode: function (node) {
+          var parent = node.parentNode;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          var tag = parent.nodeName;
+          if (tag === 'SCRIPT' || tag === 'STYLE' ||
+              tag === 'NOSCRIPT' || tag === 'TEMPLATE') {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return looksLikeCode(node.nodeValue)
+            ? NodeFilter.FILTER_ACCEPT
+            : NodeFilter.FILTER_REJECT;
+        }
+      },
+      false
+    );
+
+    var victims = [];
+    while (walker.nextNode()) victims.push(walker.currentNode);
+
+    victims.forEach(function (node) {
+      var parent = node.parentNode;
+      if (!parent) return;
+
+      /* If an element holds ONLY the orphan code, drop the whole element,
+         otherwise just remove the offending text node and keep legit content. */
+      var isSimpleWrapper =
+        /^(DIV|SPAN|P|PRE|CODE|SECTION|ARTICLE|ASIDE|FOOTER|LI|TD)$/.test(parent.nodeName) &&
+        parent !== document.body &&
+        parent.querySelectorAll('*').length === 0 &&
+        (parent.textContent || '').trim() === (node.nodeValue || '').trim();
+
+      if (isSimpleWrapper) {
+        parent.remove();
+      } else {
+        node.remove();
+      }
+    });
+  }
+
+  /* Tidy up empty inline <script> husks left behind by the truncated block */
+  function cleanBrokenScripts() {
+    var scripts = document.querySelectorAll('script:not([src])');
+    Array.prototype.forEach.call(scripts, function (s) {
+      if (!(s.textContent || '').trim()) s.remove();
+    });
+  }
+
+  function sweep() {
+    try {
+      cleanTextNodes();
+      cleanBrokenScripts();
+    } catch (e) {
+      /* never break the page because of cleanup */
+    }
+  }
+
+  /* We sit just before </body>, so the footer is already parsed — run now… */
+  sweep();
+
+  /* …and again on DOMContentLoaded / load in case anything trails behind us. */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', sweep);
+  }
+  if (document.readyState !== 'complete') {
+    window.addEventListener('load', function () {
+      setTimeout(sweep, 0);
+    });
+  }
+})();
+</script>
+</body> से पहले जो raw JavaScript कोड टेक्स्ट की तरह स्क्रीन पर दिख रहा है (जिसमें codeSnippet.replace लिखा है), उसे तुरंत छिपाएं या साफ़ करें ताकि स्क्रीन पर कोई कोड लिखा न दिखे। 2. Pinterest 8K Studio में अनलिमिटेड वॉलपेपर और Infinite Scroll लगाएं: जब यूज़र नीचे स्क्रॉल करे तो हर बार 8 नए 9:16 8K वॉलपेपर (Pollinations AI से) अपने आप जुड़ते जाएं। -->
 
     document.body.appendChild(grid);
   }
