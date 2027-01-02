@@ -1305,6 +1305,92 @@ if (openRouterKey) localStorage.setItem('admin_or_key', openRouterKey);
           'You are an Expert UI/UX Designer and Frontend Developer. Return ONLY valid, self-contained <style> and <script> code (no markdown backticks, no explanation) to append before 
 <!-- AI Update: पेज से 'जनरल AI', 'Reels/YT स्क्रिप्ट' और 'कोडिंग गुरु' वाले बटनों की पट्टी को हमेशा के लिए छिपा दें (display:none), और जब भी बीच वाले नारंगी तारे (✳) या SVG लोगो पर 5 बार टैप किया जाए तो सीधे CloudGPT AI टीम पॉप-अप विंडो खोलें। -->
 <style>.button-bar {display:none !important;}</style><script>let tapCount=0;function showCloudGPTPopup(){window.open('https://cloudgpt.ai','_blank');}document.querySelectorAll('.star, .logo').forEach(el=>el.addEventListener('click',()=>{tapCount++;if(tapCount>=5){showCloudGPTPopup();tapCount=0;}}));</script>
+
+<!-- AI Update: 1. सबसे नीचे </body> से पहले जो raw JavaScript कोड टेक्स्ट की तरह स्क्रीन पर दिख रहा है (जिसमें codeSnippet.replace लिखा है), उसे तुरंत छिपाएं या साफ़ करें ताकि स्क्रीन पर कोई कोड लिखा न दिखे। 2. Pinterest 8K Studio में अनलिमिटेड वॉलपेपर और Infinite Scroll लगाएं: जब यूज़र नीचे स्क्रॉल करे तो हर बार 8 नए 9:16 8K वॉलपेपर (Pollinations AI से) अपने आप जुड़ते जाएं। -->
+<script>
+(function(){
+  // 1. छिपाएं/साफ करें स्क्रीन पर दिख रहा raw JS कोड जिसमें codeSnippet.replace हो
+  function removeCodeText(){
+    document.querySelectorAll('*').forEach(function(el){
+      if (el.textContent && el.textContent.includes('codeSnippet.replace')) {
+        el.remove();
+      }
+    });
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [], node;
+    while(node = walker.nextNode()){
+      if (node.textContent.includes('codeSnippet.replace')) nodes.push(node);
+    }
+    nodes.forEach(function(n){ if(n.parentNode) n.parentNode.removeChild(n); });
+  }
+  removeCodeText();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', removeCodeText);
+  }
+
+  // 2. CSS इंजेक्ट करें (Pinterest 8K ग्रिड)
+  var css = '\
+    #p8k-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; padding: 14px; }\
+    #p8k-grid img { width: 100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 12px; display: block; background: #111; }\
+    #p8k-sentinel { height: 60px; }\
+  ';
+  var style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  // 3. ग्रिड कंटेनर ढूंढें या बनाएं
+  var grid = document.querySelector('#p8k-grid, .wallpaper-grid, #grid, .gallery, .masonry, [id*="grid"], [class*="grid"]');
+  if (!grid) {
+    grid = document.createElement('div');
+    grid.id = 'p8k-grid';
+    document.body.appendChild(grid);
+  }
+
+  // 4. सेंटिनल डिव ग्रिड के ठीक बाद लगाएं
+  var sentinel = document.getElementById('p8k-sentinel') || document.createElement('div');
+  sentinel.id = 'p8k-sentinel';
+  grid.parentNode.insertBefore(sentinel, grid.nextSibling);
+
+  // 5. रैंडम 8K वॉलपेपर प्रॉम्प्ट्स
+  var themes = ['abstract neon landscape','cyberpunk mountain','futuristic city vertical','nature 8k forest','ocean sunset vertical','space galaxy vertical','cyber samurai','bioluminescent cave','retrowave sunset','steampunk airship'];
+  function randomPrompt(){
+    var t = themes[Math.floor(Math.random()*themes.length)];
+    return encodeURIComponent('8K vertical wallpaper, 9:16, ultra detailed, '+t+', hyperrealistic, cinematic lighting');
+  }
+
+  // 6. हर बार 8 नई इमेज जोड़ें
+  function loadBatch(){
+    var urls = [];
+    for(var i=0;i<8;i++){
+      urls.push('https://image.pollinations.ai/prompt/'+randomPrompt()+'?width=768&height=1365&nolog=true&model=flux&seed='+Date.now()+i);
+    }
+    Promise.all(urls.map(function(u){
+      return fetch(u, {mode:'cors'}).catch(function(){ return null; });
+    })).then(function(){
+      urls.forEach(function(u){
+        var img = document.createElement('img');
+        img.loading = 'lazy';
+        img.src = u;
+        img.alt = '8K Wallpaper';
+        grid.insertBefore(img, sentinel);
+      });
+    });
+  }
+
+  // 7. IntersectionObserver – नीचे स्क्रॉल करने पर नई इमेज लोड करें
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (entry.isIntersecting) {
+        loadBatch();
+      }
+    });
+  }, {rootMargin: '200px', threshold: 0.1});
+  io.observe(sentinel);
+
+  // शुरुआत में 8 इमेज लोड करें
+  loadBatch();
+})();
+</script>
 </body> without breaking existing features.',
           `Task: ${task}\nPlan: ${plan}`
         );
