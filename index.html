@@ -1351,5 +1351,94 @@ if (openRouterKey) localStorage.setItem('admin_or_key', openRouterKey);
   }
 })();
     </script>
+  <!-- === DIRECT AI TEAM POPUP (SCREEN KE BEECH MEIN KHULEGA) === -->
+<script>
+(function() {
+  // ऊपर दाईं ओर छोटा सा सीक्रेट '🤖' बटन जोड़ें (सिर्फ आपके लिए)
+  const triggerBtn = document.createElement('button');
+  triggerBtn.innerHTML = '🤖';
+  triggerBtn.title = 'AI Team';
+  triggerBtn.style.cssText = 'position:fixed; bottom:85px; right:14px; z-index:99999; width:42px; height:42px; border-radius:50%; background:#0f172a; color:#38bdf8; border:2px solid #38bdf8; font-size:20px; box-shadow:0 4px 15px rgba(0,0,0,0.6); cursor:pointer;';
+  document.body.appendChild(triggerBtn);
+
+  // स्क्रीन के बीच में खुलने वाला पॉप-अप बॉक्स
+  const modal = document.createElement('div');
+  modal.style.cssText = 'display:none; position:fixed; inset:0; z-index:100000; background:rgba(0,0,0,0.85); align-items:center; justify-content:center; padding:16px;';
+  modal.innerHTML = `
+    <div style="background:#0f172a; border:1px solid #38bdf8; border-radius:16px; padding:18px; width:100%; max-width:400px; color:#fff; font-family:sans-serif;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <b style="font-size:16px; color:#38bdf8;">🤖 CloudGPT AI टीम (4 एजेंट्स)</b>
+        <button id="closeAiTeamModal" style="background:none; border:none; color:#94a3b8; font-size:20px; cursor:pointer;">✕</button>
+      </div>
+      <input id="cgGhToken" type="password" placeholder="1. GitHub Token (ghp_...)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box;">
+      <input id="cgOrKey" type="password" placeholder="2. OpenRouter API Key (sk-or-v1-...)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box;">
+      <textarea id="cgTaskInput" rows="3" placeholder="3. वेबसाइट में क्या बदलाव करना है? यहाँ लिखें..." style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box;"></textarea>
+      <button id="cgRunTeamBtn" style="width:100%; padding:12px; border-radius:10px; border:none; background:linear-gradient(90deg,#2563eb,#06b6d4); color:#fff; font-weight:bold; font-size:14px; cursor:pointer;">🚀 AI टीम से Live अपडेट करवाएं</button>
+      <div id="cgLiveStatus" style="margin-top:10px; font-size:12px; color:#a7f3d0; line-height:1.6;"></div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  // सेव की गई Keys भरें
+  document.getElementById('cgGhToken').value = localStorage.getItem('cgpt_gh_token') || '';
+  document.getElementById('cgOrKey').value = localStorage.getItem('cgpt_or_key') || '';
+
+  triggerBtn.onclick = () => { modal.style.display = 'flex'; };
+  document.getElementById('closeAiTeamModal').onclick = () => { modal.style.display = 'none'; };
+
+  async function callAi(orKey, sys, usr) {
+    const r = await fetch('https://openrouter.ai' + '/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + orKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'openrouter/free', messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }] })
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error.message || 'API एरर');
+    return d.choices?.[0]?.message?.content || '';
+  }
+
+  document.getElementById('cgRunTeamBtn').onclick = async function() {
+    const gh = document.getElementById('cgGhToken').value.trim();
+    const or = document.getElementById('cgOrKey').value.trim();
+    const task = document.getElementById('cgTaskInput').value.trim();
+    const log = document.getElementById('cgLiveStatus');
+
+    if (!gh || !or || !task) { alert('कृपया तीनों बॉक्स भरें!'); return; }
+    localStorage.setItem('cgpt_gh_token', gh);
+    localStorage.setItem('cgpt_or_key', or);
+
+    this.disabled = true;
+    log.innerHTML = '🧠 <b>Agent 1 (Lead):</b> प्लान बना रहा है...';
+
+    try {
+      const plan = await callAi(or, 'Give a 2-line technical plan for a web feature.', task);
+      log.innerHTML += '<br>💻 <b>Agent 2 & 3 (Designer + Coder):</b> कोड लिख रहे हैं...';
+      let code = await callAi(or, 'Return ONLY clean <style> or <script> snippet without markdown backticks to append before </body>.', `Task: ${task}\nPlan: ${plan}`);
+      code = code.replace(/```html|```javascript|```css|```/g, '').trim();
+
+      log.innerHTML += '<br>🚀 <b>Agent 4 (Deployer):</b> GitHub पर Live कर रहा है...';
+      const ghUrl = 'https://github.com' + '/repos/ashokmegwanshiashokmegwanshi-cell/cloudgpt-pro-ai/contents/index.html';
+      const getRes = await fetch(ghUrl, { headers: { 'Authorization': 'token ' + gh } });
+      if (!getRes.ok) throw new Error('GitHub Token गलत है!');
+      const fileData = await getRes.json();
+      const oldHtml = decodeURIComponent(escape(atob(fileData.content)));
+      const newHtml = oldHtml.replace('</body>', `\n<!-- AI Update: ${task} -->\n${code}\n</body>`);
+
+      const putRes = await fetch(ghUrl, {
+        method: 'PUT',
+        headers: { 'Authorization': 'token ' + gh, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'AI Team: ' + task.slice(0, 30), content: btoa(unescape(encodeURIComponent(newHtml))), sha: fileData.sha })
+      });
+      if (!putRes.ok) throw new Error('अपलोड फेल हुआ!');
+      log.innerHTML += '<br>✅ <b>काम पूरा!</b> 30 सेकंड में पेज रीफ्रेश करें।';
+      document.getElementById('cgTaskInput').value = '';
+    } catch (e) {
+      log.innerHTML += '<br>❌ <b>एरर:</b> ' + e.message;
+    } finally {
+      this.disabled = false;
+    }
+  };
+})();
+        </script>
   </body>
 </html>
